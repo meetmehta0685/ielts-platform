@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
-import { PageTitle, ProductMark } from "@/components/page";
+import { BrandLink, PageTitle } from "@/components/page";
 import { ButtonLink } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -36,7 +35,7 @@ export default async function CompleteProfilePage() {
   const { user, supabase } = await requireUser();
   const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (error) throw error;
-  const isSetUp = Boolean(profile?.exam_date);
+  const isSetUp = Boolean(profile);
   const bandOptions = BANDS.map((n) => (
     <option key={n} value={n}>
       Band {formatBand(n)}
@@ -46,10 +45,7 @@ export default async function CompleteProfilePage() {
   return (
     <>
       <header className="flex h-16 items-center border-b px-4 sm:px-8">
-        <Link href={isSetUp ? "/dashboard" : "/"} className="flex items-center gap-2.5 text-[15px] font-medium">
-          <ProductMark />
-          IELTS Prep
-        </Link>
+        <BrandLink href={isSetUp ? "/dashboard" : "/"} />
       </header>
 
       <main className="mx-auto w-full max-w-[1132px] px-4 pt-8 pb-20 sm:px-6 lg:pt-[72px]">
@@ -106,7 +102,7 @@ export default async function CompleteProfilePage() {
                       type="checkbox"
                       name="weak_areas"
                       value={module}
-                      defaultChecked={profile?.weak_areas?.includes(module)}
+                      defaultChecked={profile?.weak_areas.includes(module)}
                       className="size-4 accent-brand"
                     />
                     {module}

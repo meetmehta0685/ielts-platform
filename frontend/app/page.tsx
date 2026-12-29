@@ -1,9 +1,8 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { BandCalculator } from "@/components/landing/band-calculator";
 import { ModuleTiles } from "@/components/landing/module-tiles";
-import { ModuleName, ProductMark } from "@/components/page";
+import { BrandLink, ModuleName } from "@/components/page";
 import { ButtonLink } from "@/components/ui/button";
 import { MODULE_COLOR, type Module } from "@/lib/bands";
 import { getUser } from "@/lib/supabase-server";
@@ -20,7 +19,7 @@ const SITTING: { module: Module; minutes: number; time: string; body: string }[]
   { module: "Speaking", minutes: 14, time: "11–14 min", body: "Three parts. In the full mock, a live AI examiner interviews you by voice." },
 ];
 
-const FAQ: { question: string; answer: ReactNode }[] = [
+const FAQ: { question: string; answer: string }[] = [
   {
     question: "Is this an official IELTS score?",
     answer:
@@ -58,10 +57,7 @@ export default async function LandingPage() {
     <div id="top">
       <header className="sticky top-0 z-40 border-b bg-sheet">
         <nav aria-label="Main" className={cn(wrap, "flex h-16 items-center justify-between gap-6")}>
-          <Link href="/" className="flex items-center gap-2.5 text-[15px] font-semibold">
-            <ProductMark />
-            IELTS Prep
-          </Link>
+          <BrandLink href="/" />
           <div className="hidden flex-1 gap-6 text-sm text-soft md:flex [&_a]:transition-colors [&_a:hover]:text-ink">
             <a href="#modules">Modules</a>
             <a href="#your-bands">Band calculator</a>
@@ -91,8 +87,7 @@ export default async function LandingPage() {
           </h1>
           <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
             <p className="max-w-[44ch] text-[17px] text-pretty text-soft sm:text-[19px]">
-              Timed practice for Listening, Reading, Writing and Speaking, with every answer marked against the official
-              band descriptors.
+              Timed practice for Listening, Reading, Writing and Speaking, with a band for every attempt.
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <ButtonLink href={signedIn ? "/dashboard" : "/auth/signup"} variant="accent" size="lg">

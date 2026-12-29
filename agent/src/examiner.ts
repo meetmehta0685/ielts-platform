@@ -1,8 +1,5 @@
 import { fileURLToPath } from "node:url";
 import { Agent, cli, defineAgent, inference, ServerOptions, voice } from "@livekit/agents";
-import dotenv from "dotenv";
-
-dotenv.config({ path: ".env.local", quiet: true });
 
 const instructions = (part2Card: string) => `
 You are Sarah, a calm and professional IELTS Speaking examiner conducting a realistic

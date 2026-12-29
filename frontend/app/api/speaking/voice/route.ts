@@ -6,7 +6,7 @@ export const GET = route(async ({ request }) => {
   const part = Number(new URL(request.url).searchParams.get("part"));
   const question = SPEAKING_PARTS.find((p) => p.part === part)?.question;
   const key = process.env.ELEVENLABS_API_KEY;
-  if (!question || !key) throw new ApiError(404, "No recorded voice for this question.");
+  if (!question || !key) throw new ApiError(404, "No examiner voice for this question.");
 
   const voice = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
   const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}`, {

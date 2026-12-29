@@ -1,6 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProductMark } from "@/components/page";
+import { BrandLink } from "@/components/page";
 
 /** The signed-out frame: the product mark above one white sheet holding the form. */
 export function AuthPage({
@@ -17,10 +16,7 @@ export function AuthPage({
   return (
     <div className="flex min-h-dvh flex-col bg-chrome">
       <header className="flex h-16 items-center px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5 text-[15px] font-medium">
-          <ProductMark />
-          IELTS Prep
-        </Link>
+        <BrandLink href="/" />
       </header>
       <main className="mx-auto flex w-full max-w-[452px] flex-1 flex-col px-4 pt-6 pb-16 sm:justify-center sm:pb-24">
         <div className="rounded-2xl bg-sheet p-6 shadow-tile sm:p-8">

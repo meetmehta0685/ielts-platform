@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { overallBand, rawScoreToBand } from "../lib/bands.ts";
-import { answerLabel, grade, type Question } from "../lib/exam.ts";
+import { answerLabel, grade, type KeyedQuestion, type Question } from "../lib/exam.ts";
 import { applyCorrections, withOverallBand } from "../lib/marking.ts";
 import { parsePlan, planProgress } from "../lib/plan.ts";
 import { cleanTranscript } from "../lib/transcript.ts";
@@ -24,7 +24,7 @@ test("grading ignores case and spacing, and counts blanks as wrong", () => {
   const questions = [
     { id: 1, type: "fill-gap", text: "", answer: "ground floor" },
     { id: 2, type: "true-false-not-given", text: "", answer: "NOT GIVEN" },
-  ] as (Question & { answer: string })[];
+  ] as KeyedQuestion[];
   const { score, details } = grade(questions, { 1: " Ground  Floor " });
   assert.equal(score, 1);
   assert.deepEqual(details[2], { correct: false, correctAnswer: "NOT GIVEN", submittedAnswer: "" });

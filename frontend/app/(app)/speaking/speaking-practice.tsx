@@ -183,7 +183,7 @@ export function SpeakingPractice({ part }: { part: SpeakingPart }) {
   );
 }
 
-/** Reads the question aloud in the examiner's recorded voice, or the browser's own when that is unavailable. */
+/** Reads the question aloud in the examiner's ElevenLabs voice, or the browser's own when that is unavailable. */
 function useVoice({ part, question }: SpeakingPart) {
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);

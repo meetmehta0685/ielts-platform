@@ -8,6 +8,7 @@ import { formatBand, mean, MODULE_COLOR, MODULES, type Module } from "@/lib/band
 import { parsePlan, planProgress, type StudyPlan } from "@/lib/plan";
 import { loadRecords, type AttemptRecord } from "@/lib/records";
 import { displayName, requireUser } from "@/lib/supabase-server";
+import { today } from "@/lib/today";
 import { cn, formatDate, plural } from "@/lib/utils";
 import { BandTrend } from "./band-trend";
 
@@ -16,8 +17,7 @@ export const metadata: Metadata = { title: "Home" };
 const DAY = 86_400_000;
 const TREND_LENGTH = 12;
 
-function countdown(examDate: string) {
-  const today = new Date().toISOString().slice(0, 10);
+function countdown(examDate: string, today: string) {
   const days = (Date.parse(examDate) - Date.parse(today)) / DAY;
   if (days < 0) return "your exam date has passed";
   if (days === 0) return "your exam is today";
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
   const error = profileResult.error ?? planResult.error;
   if (error) throw error;
   const profile = profileResult.data;
-  if (!profile?.exam_date) redirect("/complete-profile");
+  if (!profile) redirect("/complete-profile");
 
   const target: number = profile.target_band;
   const focus: Module[] = profile.weak_areas;
@@ -51,7 +51,7 @@ export default async function DashboardPage() {
 
   return (
     <Page
-      title={`${displayName(user).split(" ")[0]}, ${countdown(profile.exam_date)}.`}
+      title={`${displayName(user).split(" ")[0]}, ${countdown(profile.exam_date, await today())}.`}
       lead={
         <>
           Aiming for Band {formatBand(target)} on{" "}

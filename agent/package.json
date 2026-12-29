@@ -4,21 +4,19 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
-    "dev": "tsx src/examiner.ts dev",
-    "start": "tsx src/examiner.ts start",
+    "dev": "node --env-file=.env.local src/examiner.ts dev",
+    "start": "node src/examiner.ts start",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@livekit/agents": "^1.6.1",
-    "@livekit/rtc-node": "^0.13.33",
-    "dotenv": "^17.4.2",
-    "tsx": "^4.19.4"
+    "@livekit/rtc-node": "^0.13.33"
   },
   "devDependencies": {
-    "@types/node": "^25.9.3",
+    "@types/node": "^24",
     "typescript": "^6.0.3"
   }
 }

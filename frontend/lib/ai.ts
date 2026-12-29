@@ -30,7 +30,8 @@ async function request(params: Record<string, unknown>, signal: AbortSignal): Pr
         signal,
       });
       if (response.ok) return response;
-      console.warn("[AI]", provider.params, response.status, await response.text());
+      // Cut short, because Groq's error can quote the whole reply and with it the learner's work.
+      console.warn("[AI]", provider.params, response.status, (await response.text()).slice(0, 200));
     } catch (error) {
       console.warn("[AI]", provider.params, error);
       if (signal.aborted) break;

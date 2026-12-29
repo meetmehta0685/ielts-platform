@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { MODULE_COLOR, type Module } from "@/lib/bands";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,15 @@ export function ProductMark() {
     >
       9
     </span>
+  );
+}
+
+export function BrandLink({ href, className }: { href: string; className?: string }) {
+  return (
+    <Link href={href} className={cn("flex items-center gap-2.5 text-[15px] font-medium", className)}>
+      <ProductMark />
+      IELTS Prep
+    </Link>
   );
 }
 
@@ -53,19 +63,17 @@ export function Panel({
   children,
   className,
 }: {
-  title?: ReactNode;
+  title: string;
   aside?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={cn("rounded-2xl bg-panel p-5 sm:p-6", className)}>
-      {title && (
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-[15px] font-semibold">{title}</h2>
-          {aside != null && <div className="text-sm text-soft">{aside}</div>}
-        </div>
-      )}
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
+        {aside && <div className="text-sm text-soft">{aside}</div>}
+      </div>
       {children}
     </section>
   );

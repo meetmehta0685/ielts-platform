@@ -1,9 +1,8 @@
 import "server-only";
 import listeningTests from "@/data/listening.json";
 import readingTests from "@/data/reading.json";
-import type { ListeningTest, Question, ReadingTest } from "./exam";
+import type { KeyedQuestion, ListeningTest, Question, ReadingTest } from "./exam";
 
-type KeyedQuestion = Question & { answer: string };
 type WithKey<T> = Omit<T, "questions"> & { questions: KeyedQuestion[] };
 
 /** The bundled papers with their answer keys and transcripts, which must never reach the browser before marking. */

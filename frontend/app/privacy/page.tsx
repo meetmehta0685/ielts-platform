@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProductMark } from "@/components/page";
+import { BrandLink } from "@/components/page";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -25,10 +24,7 @@ export default function PrivacyPage() {
     <div>
       <header className="border-b">
         <div className="mx-auto flex h-16 max-w-[1180px] items-center px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-[15px] font-semibold">
-            <ProductMark />
-            IELTS Prep
-          </Link>
+          <BrandLink href="/" />
         </div>
       </header>
 

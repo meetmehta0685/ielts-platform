@@ -2,7 +2,7 @@ import { z } from "zod";
 import { completeJson } from "@/lib/ai";
 import { ApiError, readBody, route } from "@/lib/api";
 import { rawScoreToBand } from "@/lib/bands";
-import { answerLabel, grade, type Answers, type Question } from "@/lib/exam";
+import { answerLabel, grade, type Answers, type KeyedQuestion } from "@/lib/exam";
 import { TESTS, TEST_TABLES } from "@/lib/tests";
 
 export const maxDuration = 60;
@@ -14,7 +14,7 @@ const bodySchema = z.object({
 });
 
 /** One sentence per missed question. A bonus: the score never waits long for it, or fails with it. */
-async function explain(missed: (Question & { answer: string })[], answers: Answers, source: string) {
+async function explain(missed: KeyedQuestion[], answers: Answers, source: string) {
   if (missed.length === 0) return {};
   const list = missed.map(
     (q) => `Question ${q.id}: ${q.text}

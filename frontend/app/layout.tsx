@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "IELTS Prep: timed practice, marked by AI", template: "%s · IELTS Prep" },
   description:
-    "Practise all four IELTS modules under exam timing and get every answer marked against the official band descriptors.",
+    "Practise all four IELTS modules against the clock and get a band for every attempt.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

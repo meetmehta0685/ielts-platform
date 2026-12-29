@@ -74,9 +74,14 @@ export function Conversation({
         content += chunk.value;
         setAnswer(content);
       }
-      setMessages([...before, { role: "user", content: question }, { role: "assistant", content }]);
-      if (!savedMessages.length) router.replace(`/chat/${id}`);
+      if (!savedMessages.length) {
+        // The conversation now has its own page. Until that takes over, the input stays off.
+        router.replace(`/chat/${id}`);
+        router.refresh();
+        return;
+      }
       router.refresh();
+      setMessages([...before, { role: "user", content: question }, { role: "assistant", content }]);
     } catch (error) {
       if (signal.aborted) return;
       setMessages(before);

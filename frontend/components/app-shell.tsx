@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { MODULE_COLOR, type Module } from "@/lib/bands";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import { ProductMark } from "./page";
+import { BrandLink, ProductMark } from "./page";
 
 const NAV: { heading: string; items: { href: string; label: string; module?: Module }[] }[] = [
   {
@@ -77,10 +77,7 @@ export function AppShell({ name, children }: { name: string; children: ReactNode
           menuOpen ? "flex" : "hidden"
         )}
       >
-        <Link href="/dashboard" className="hidden items-center gap-2.5 px-3 text-[15px] font-medium lg:flex">
-          <ProductMark />
-          IELTS Prep
-        </Link>
+        <BrandLink href="/dashboard" className="hidden px-3 lg:flex" />
         <nav aria-label="App" className="flex flex-col gap-6">
           {NAV.map((group) => (
             <div key={group.heading}>

@@ -30,5 +30,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // API routes check the session themselves and answer with JSON.
-  matcher: ["/((?!api/|_next/|favicon.ico|.*\\.(?:png|jpg|mp3)$).*)"],
+  matcher: ["/((?!api/|_next/|.*\\.(?:svg|jpg|mp3)$).*)"],
 };

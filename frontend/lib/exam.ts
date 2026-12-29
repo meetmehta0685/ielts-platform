@@ -5,6 +5,9 @@ export type Question = {
   options?: string[];
 };
 
+/** A question with its answer key, which stays on the server until the paper is marked. */
+export type KeyedQuestion = Question & { answer: string };
+
 type Paper = { id: string; title: string; minutes: number; questions: Question[] };
 export type ReadingTest = Paper & { passage: { title: string; text: string } };
 export type ListeningTest = Paper & { audioUrl: string; instructions: string };
@@ -18,7 +21,7 @@ export const isAnswered = (answers: Answers, id: number) => Boolean(answers[id]?
 
 const normalise = (answer: string) => answer.trim().replace(/\s+/g, " ").toLowerCase();
 
-export function grade(questions: (Question & { answer: string })[], answers: Answers) {
+export function grade(questions: KeyedQuestion[], answers: Answers) {
   const details: Record<number, GradedAnswer> = {};
   for (const { id, answer } of questions) {
     const submitted = answers[id] ?? "";

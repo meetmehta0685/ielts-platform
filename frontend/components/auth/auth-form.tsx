@@ -39,7 +39,7 @@ export function AuthForm({ signUp = false, next, notice }: { signUp?: boolean; n
     setMessage(
       error?.code === "invalid_credentials"
         ? "That email and password don't match. Try again."
-        : (error?.message ?? "Account created. Open the link we emailed you to confirm your address.")
+        : (error?.message ?? "Check your email for a link to confirm your address. If you already have an account, sign in instead.")
     );
   };
 

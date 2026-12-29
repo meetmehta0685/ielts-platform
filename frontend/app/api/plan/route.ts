@@ -3,6 +3,7 @@ import { ApiError, route } from "@/lib/api";
 import { formatBand, mean, MODULES } from "@/lib/bands";
 import { generatedPlanSchema } from "@/lib/plan";
 import { loadRecords } from "@/lib/records";
+import { today } from "@/lib/today";
 
 export const maxDuration = 120;
 
@@ -22,8 +23,8 @@ export const POST = route(async ({ user, supabase }) => {
     loadRecords(supabase),
   ]);
   if (error) throw error;
-  const today = new Date().toISOString().slice(0, 10);
-  if (!profile?.exam_date || profile.exam_date < today) {
+  const date = await today();
+  if (!profile || profile.exam_date < date) {
     throw new ApiError(409, "Your plan needs an upcoming exam date. Change yours from Home first.");
   }
 
@@ -36,7 +37,7 @@ export const POST = route(async ({ user, supabase }) => {
     { role: "system", content: SYSTEM_PROMPT },
     {
       role: "user",
-      content: `Today: ${today}
+      content: `Today: ${date}
 Exam date: ${profile.exam_date}
 Target band: ${profile.target_band}
 Current band, as they see it: ${profile.current_band ?? "not known"}

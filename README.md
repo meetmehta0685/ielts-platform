@@ -1,6 +1,7 @@
 # IELTS Prep
 
-Timed IELTS practice for all four modules, marked by AI against the public band descriptors.
+Timed IELTS practice for all four modules. AI marks Writing and Speaking against the public band descriptors; Reading
+and Listening are scored from an answer key.
 
 - **Practice**: Writing Tasks 1 and 2, Speaking Parts 1 to 3, and Reading and Listening tests. Each attempt is marked and saved.
 - **Full mock test**: all four papers in exam order, ending with a live voice interview and one report.
