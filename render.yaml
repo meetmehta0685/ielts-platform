@@ -1,45 +1,10 @@
 services:
-  - type: web
-    name: ielts-backend
-    runtime: node
-    rootDir: backend
-    buildCommand: npm install && npm run build
-    startCommand: npm run start
-    envVars:
-      - key: PORT
-        value: 8000
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: OPENROUTER_API_KEY
-        sync: false
-      - key: CORS_ORIGIN
-        sync: false
-      - key: GROQ_API_KEY
-        sync: false
-      - key: ELEVENLABS_API_KEY
-        sync: false
-      - key: ELEVENLABS_VOICE_ID
-        sync: false
-      # Set the same LiveKit project credentials on both the web service and worker.
-      # `sync: false` values must be entered in Render's service settings for an
-      # existing Blueprint; syncing this file does not prompt for them again.
-      - key: LIVEKIT_URL
-        sync: false
-      - key: LIVEKIT_API_KEY
-        sync: false
-      - key: LIVEKIT_API_SECRET
-        sync: false
-      - key: LIVEKIT_AGENT_NAME
-        value: ielts-examiner
-
   - type: worker
     name: ielts-speaking-agent
     runtime: node
     rootDir: agent
-    buildCommand: npm install
-    startCommand: npm run start
+    buildCommand: npm ci
+    startCommand: npm start
     envVars:
       - key: LIVEKIT_URL
         sync: false
@@ -47,5 +12,3 @@ services:
         sync: false
       - key: LIVEKIT_API_SECRET
         sync: false
-      - key: LIVEKIT_AGENT_NAME
-        value: ielts-examiner

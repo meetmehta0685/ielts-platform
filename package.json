@@ -1,12 +1,10 @@
 {
-  "name": "ielts-platform-root",
-  "version": "1.0.0",
-  "description": "Root package runner for IELTS AI Mentor Platform",
+  "name": "ielts-platform",
+  "private": true,
   "scripts": {
-    "install:all": "npm install --prefix frontend && npm install --prefix backend && npm install --prefix agent",
-    "dev:frontend": "npm run dev --prefix frontend",
-    "dev:backend": "npm run dev --prefix backend",
+    "install:all": "npm install --prefix frontend && npm install --prefix agent",
+    "dev": "npm run dev --prefix frontend",
     "dev:agent": "npm run dev --prefix agent",
-    "dev": "npx -y concurrently -n \"frontend,backend,agent\" -c \"cyan,magenta,yellow\" \"npm run dev:frontend\" \"npm run dev:backend\" \"npm run dev:agent\""
+    "check": "npm run typecheck --prefix frontend && npm run lint --prefix frontend && npm test --prefix frontend && npm run typecheck --prefix agent"
   }
 }

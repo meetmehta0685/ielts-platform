@@ -1,0 +1,47 @@
+[
+  {
+    "id": "listening-1",
+    "title": "University Library Orientation Lecture",
+    "minutes": 30,
+    "instructions": "Listen to the library orientation audio and answer questions 1 to 5.",
+    "audioUrl": "/audio/listening-test-1.mp3",
+    "questions": [
+      {
+        "id": 1,
+        "type": "fill-gap",
+        "text": "The university library was established in the year _____.",
+        "answer": "1923"
+      },
+      {
+        "id": 2,
+        "type": "multiple-choice",
+        "text": "Where are the primary science journals located?",
+        "options": [
+          "On the Ground Floor",
+          "In the East Wing (Third Floor)",
+          "On the Second Floor",
+          "In the basement archives"
+        ],
+        "answer": "C"
+      },
+      {
+        "id": 3,
+        "type": "fill-gap",
+        "text": "Students can borrow a maximum of _____ books at any single time.",
+        "answer": "15"
+      },
+      {
+        "id": 4,
+        "type": "true-false-not-given",
+        "text": "Laptops can be rented from the library front desk for free.",
+        "answer": "TRUE"
+      },
+      {
+        "id": 5,
+        "type": "fill-gap",
+        "text": "The library closes at _____ PM on weekends.",
+        "answer": "8"
+      }
+    ]
+  }
+]
