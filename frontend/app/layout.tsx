@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
-        <Toaster position="bottom-right" className="font-sans" />
+        <Toaster position="bottom-right" style={{ fontFamily: "inherit" }} />
       </body>
     </html>
   );

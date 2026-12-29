@@ -51,9 +51,12 @@ export function AppShell({ name, children }: { name: string; children: ReactNode
   };
 
   return (
-    <div className="group min-h-dvh bg-chrome lg:flex print:bg-transparent">
-      <header className="sticky top-0 z-30 flex h-12 items-center justify-between bg-chrome px-4 group-has-data-exam:hidden lg:hidden print:hidden">
-        <Link href="/dashboard" aria-label="IELTS Prep home">
+    <div
+      onKeyDown={(event) => event.key === "Escape" && setMenuOpen(false)}
+      className="group/shell min-h-dvh bg-chrome lg:flex print:bg-transparent"
+    >
+      <header className="sticky top-0 z-30 flex h-12 items-center justify-between bg-chrome px-4 group-has-data-exam/shell:hidden lg:hidden print:hidden">
+        <Link href="/dashboard" aria-label="IELTS Prep home" onClick={() => setMenuOpen(false)}>
           <ProductMark />
         </Link>
         <span className="text-[15px] font-medium">{currentLabel}</span>
@@ -69,9 +72,8 @@ export function AppShell({ name, children }: { name: string; children: ReactNode
       </header>
 
       <div
-        onKeyDown={(event) => event.key === "Escape" && setMenuOpen(false)}
         className={cn(
-          "fixed inset-x-0 top-12 bottom-0 z-20 flex-col gap-8 overflow-y-auto bg-chrome px-3 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[228px] lg:shrink-0 lg:group-has-data-exam:hidden print:hidden",
+          "fixed inset-x-0 top-12 bottom-0 z-20 flex-col gap-8 overflow-y-auto bg-chrome px-3 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[228px] lg:shrink-0 lg:group-has-data-exam/shell:hidden print:hidden",
           menuOpen ? "flex" : "hidden"
         )}
       >
@@ -118,7 +120,7 @@ export function AppShell({ name, children }: { name: string; children: ReactNode
       </div>
 
       <div className="min-w-0 flex-1 lg:py-2 lg:pr-2 print:p-0">
-        <main className="min-h-[calc(100dvh-48px)] bg-sheet lg:min-h-full lg:rounded-xl lg:shadow-tile print:shadow-none">{children}</main>
+        <main className="min-h-[calc(100dvh-48px)] bg-sheet lg:min-h-full lg:rounded-2xl lg:shadow-tile print:shadow-none">{children}</main>
       </div>
     </div>
   );

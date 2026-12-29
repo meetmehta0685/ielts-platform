@@ -14,9 +14,10 @@ test("overall band rounds .25 and .75 up", () => {
 });
 
 test("raw scores scale to the 40-question table", () => {
-  assert.equal(rawScoreToBand(0, 5), 0);
-  assert.equal(rawScoreToBand(3, 5), 6);
-  assert.equal(rawScoreToBand(5, 5), 9);
+  assert.equal(rawScoreToBand("reading", 0, 5), 0);
+  assert.equal(rawScoreToBand("reading", 4, 5), 7);
+  assert.equal(rawScoreToBand("listening", 4, 5), 7.5);
+  assert.equal(rawScoreToBand("listening", 5, 5), 9);
 });
 
 test("grading ignores case and spacing, and counts blanks as wrong", () => {
@@ -44,6 +45,7 @@ test("sign-in only ever returns to this site", () => {
 
 test("transcripts lose invented sign-offs and repeated sentences", () => {
   assert.equal(cleanTranscript(" Thank you. "), "");
+  assert.equal(cleanTranscript("Thank you. Thank you."), "");
   assert.equal(cleanTranscript("I like tea. I like tea. And coffee."), "I like tea. And coffee.");
 });
 
@@ -62,6 +64,13 @@ test("corrections are set into the essay in order, skipping overlaps and misquot
     b,
     " out.",
   ]);
+});
+
+test("corrections match whole words, whatever punctuation they quote", () => {
+  const go = { original: "go", correction: "goes", explanation: "" };
+  assert.deepEqual(applyCorrections("A good friend, he go home.", [go]), ["A good friend, he ", go, " home."]);
+  const comma = { original: ", he (she)", correction: "", explanation: "" };
+  assert.deepEqual(applyCorrections("Home, he (she) said", [comma]), ["Home", comma, " said"]);
 });
 
 test("plan progress finds the current week", () => {

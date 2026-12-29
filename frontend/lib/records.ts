@@ -30,7 +30,6 @@ export async function loadRecords(supabase: SupabaseClient): Promise<AttemptReco
     const { data, error } = await supabase
       .from(table)
       .select(`id, band_score, created_at, ${columns}`)
-      .not("band_score", "is", null)
       .order("created_at", { ascending: false })
       .overrideTypes<T[], { merge: false }>();
     if (error) throw error;

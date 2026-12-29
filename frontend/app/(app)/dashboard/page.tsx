@@ -40,10 +40,10 @@ export default async function DashboardPage() {
   if (!profile?.exam_date) redirect("/complete-profile");
 
   const target: number = profile.target_band;
-  const focus: Module[] = profile.weak_areas ?? [];
+  const focus: Module[] = profile.weak_areas;
   const averages: ModuleAverage[] = MODULES.map((module) => {
     const bands = records.filter((r) => r.module === module).map((r) => r.band);
-    return { module, count: bands.length, average: bands.length ? mean(bands) : null };
+    return { module, count: bands.length, average: bands.length ? Math.round(mean(bands) * 10) / 10 : null };
   });
   // Untried modules count as furthest from the target.
   const weakestFirst = averages.toSorted((a, b) => (a.average ?? -1) - (b.average ?? -1));
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
       }
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border shadow-tile lg:col-span-12 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border shadow-tile lg:col-span-12 lg:grid-cols-4">
           {averages.map(({ module, count, average }) => (
             <li key={module}>
               <Link

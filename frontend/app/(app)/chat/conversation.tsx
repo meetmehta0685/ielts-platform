@@ -26,24 +26,25 @@ const toggleSpeech = (markdown: string) =>
 
 /** One thread with the mentor: a saved one, or a new one that is saved with its first answer. */
 export function Conversation({
-  savedId,
+  id,
   savedMessages = [],
   intro,
   recent,
 }: {
-  savedId?: string;
+  id: string;
   savedMessages?: Message[];
   intro?: ReactNode;
   recent?: ReactNode;
 }) {
   const router = useRouter();
-  const [id] = useState(() => savedId ?? crypto.randomUUID());
   const [messages, setMessages] = useState(savedMessages);
   /** The answer being written; null when the mentor is not answering. */
   const [answer, setAnswer] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ question: string; reason: string } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  /** Off once the learner scrolls up to read while an answer is arriving. */
+  const following = useRef(true);
 
   useEffect(
     () => () => {
@@ -54,7 +55,7 @@ export function Conversation({
   );
 
   useEffect(() => {
-    if (messages.length) bottom.current?.scrollIntoView();
+    if (messages.length && following.current) bottom.current?.scrollIntoView();
   }, [messages, answer, failed]);
 
   const ask = async (question: string) => {
@@ -62,6 +63,7 @@ export function Conversation({
     setMessages([...before, { role: "user", content: question }]);
     setAnswer("");
     setFailed(null);
+    following.current = true;
     abort.current = new AbortController();
     const { signal } = abort.current;
     try {
@@ -73,7 +75,7 @@ export function Conversation({
         setAnswer(content);
       }
       setMessages([...before, { role: "user", content: question }, { role: "assistant", content }]);
-      if (!savedId) router.replace(`/chat/${id}`);
+      if (!savedMessages.length) router.replace(`/chat/${id}`);
       router.refresh();
     } catch (error) {
       if (signal.aborted) return;
@@ -86,7 +88,12 @@ export function Conversation({
   const started = messages.length > 0 || failed;
   return (
     <div className="flex h-full flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto"
+        onScroll={({ currentTarget: box }) => {
+          following.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+        }}
+      >
         <div className="mx-auto w-full max-w-[720px] px-4 pt-8 pb-10 sm:px-6">
           {!started && (
             <div className="lg:pt-10">

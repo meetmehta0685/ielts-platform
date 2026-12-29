@@ -59,7 +59,7 @@ export function WritingPractice() {
           {paper.questions.map((question, i) => (
             <label
               key={question}
-              className="flex cursor-pointer gap-3 rounded-xl p-5 leading-relaxed whitespace-pre-wrap ring-1 ring-input transition-colors hover:bg-panel has-checked:bg-brand-tint has-checked:ring-2 has-checked:ring-brand"
+              className="flex cursor-pointer gap-3 rounded-2xl p-5 leading-relaxed whitespace-pre-wrap ring-1 ring-input transition-colors hover:bg-panel has-checked:bg-brand-tint has-checked:ring-2 has-checked:ring-brand"
             >
               <input
                 type="radio"

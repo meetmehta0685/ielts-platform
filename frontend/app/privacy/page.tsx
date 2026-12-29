@@ -76,13 +76,17 @@ export default function PrivacyPage() {
               <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-soft">
                 <li>Supabase stores your account and practice history.</li>
                 <li>Vercel hosts the website, and Render hosts the mock interview&apos;s AI examiner.</li>
-                <li>Groq and OpenRouter run the AI models that mark writing and speaking and answer the mentor.</li>
+                <li>
+                  Groq and OpenRouter run the AI models that mark your answers, answer the mentor and write your study
+                  plan. For the plan they receive your exam details and recent bands.
+                </li>
                 <li>Groq also transcribes your speaking answers and any question you dictate to the mentor.</li>
                 <li>
                   LiveKit runs the full-mock interview: your voice is transcribed and the examiner&apos;s replies are
-                  generated and spoken through its service.
+                  generated and spoken through its service. It also carries your video if you turn your camera on.
                 </li>
                 <li>ElevenLabs reads the examiner&apos;s questions aloud. It receives the question text, never your answers.</li>
+                <li>Fontshare serves the site&apos;s typeface, so it sees your IP address.</li>
                 <li>Google handles sign-in when you choose Continue with Google.</li>
               </ul>
               <p>Each receives only what it needs for its part of the job.</p>

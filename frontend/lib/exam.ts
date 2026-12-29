@@ -1,5 +1,3 @@
-import { rawScoreToBand } from "./bands.ts";
-
 export type Question = {
   id: number;
   type: "multiple-choice" | "true-false-not-given" | "fill-gap";
@@ -31,7 +29,7 @@ export function grade(questions: (Question & { answer: string })[], answers: Ans
     };
   }
   const score = Object.values(details).filter((d) => d.correct).length;
-  return { score, total: questions.length, band: rawScoreToBand(score, questions.length), details };
+  return { score, details };
 }
 
 const TRUE_FALSE_LABELS: Record<string, string> = { TRUE: "True", FALSE: "False", "NOT GIVEN": "Not given" };

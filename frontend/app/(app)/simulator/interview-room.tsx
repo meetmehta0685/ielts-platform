@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   isTrackReference,
   LiveKitRoom,
@@ -18,43 +18,32 @@ import {
 import { DisconnectReason, Track } from "livekit-client";
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { CueCard } from "@/components/cue-card";
-import { ErrorNote, Panel } from "@/components/page";
+import { Panel } from "@/components/page";
 import { errorMessage, post } from "@/lib/client";
 import { INTERVIEW_CARD } from "@/lib/speaking";
 
-type Props = { onTranscript: (transcript: string) => void };
+type Props = {
+  /** Called with everything the learner has said so far. */
+  onTranscript: (transcript: string) => void;
+};
 
-/** The live interview. Trying again opens a new room, so the examiner starts afresh. */
-export default function InterviewRoom({ onTranscript }: Props) {
-  const [attempt, setAttempt] = useState(0);
-  return <Connection key={attempt} onTranscript={onTranscript} onRetry={() => setAttempt(attempt + 1)} />;
-}
+// LiveKitRoom reconnects whenever this handler changes, so it must keep one identity.
+const logError = (error: Error) => console.error("[Interview]", error);
 
-function Connection({ onTranscript, onRetry }: Props & { onRetry: () => void }) {
+/** The live interview. `onEnded` says why when it cannot connect or the connection is lost. */
+export default function InterviewRoom({ onTranscript, onEnded }: Props & { onEnded: (reason: string) => void }) {
   const [session, setSession] = useState<{ serverUrl: string; token: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const fail = useEffectEvent((error: unknown) => onEnded(errorMessage(error)));
 
   useEffect(() => {
     const abort = new AbortController();
     post("/api/interview", {}, abort.signal)
       .then((response) => response.json())
       .then(setSession)
-      .catch((error) => !abort.signal.aborted && setError(errorMessage(error)));
+      .catch((error) => !abort.signal.aborted && fail(error));
     return () => abort.abort();
   }, []);
 
-  if (error) {
-    return (
-      <div className="mx-auto max-w-[560px] px-5 py-12">
-        <ErrorNote title="The interview is not connected.">
-          {error}{" "}
-          <button type="button" onClick={onRetry} className="link font-medium">
-            Try again
-          </button>
-        </ErrorNote>
-      </div>
-    );
-  }
   if (!session) return <p className="animate-pending p-10 text-center">Opening the interview room…</p>;
 
   return (
@@ -62,9 +51,9 @@ function Connection({ onTranscript, onRetry }: Props & { onRetry: () => void }) 
       {...session}
       audio
       onDisconnected={(reason) => {
-        if (reason !== DisconnectReason.CLIENT_INITIATED) setError("The connection to the examiner was lost.");
+        if (reason !== DisconnectReason.CLIENT_INITIATED) onEnded("The connection to the examiner was lost.");
       }}
-      onError={(error) => console.error("[Interview]", error)}
+      onError={logError}
     >
       <RoomAudioRenderer />
       <Interview onTranscript={onTranscript} />
@@ -87,14 +76,16 @@ function Interview({ onTranscript }: Props) {
   }));
 
   const candidateSide = lines.filter((line) => line.isCandidate).map((line) => line.text).join(" ");
+  const report = useEffectEvent(onTranscript);
   useEffect(() => {
-    onTranscript(candidateSide);
-  }, [candidateSide, onTranscript]);
+    report(candidateSide);
+  }, [candidateSide]);
 
+  const latest = lines.at(-1)?.text;
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     list.current?.scrollTo(0, list.current.scrollHeight);
-  }, [lines.length]);
+  }, [lines.length, latest]);
 
   return (
     <div className="mx-auto grid max-w-[1180px] gap-5 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:py-8">

@@ -15,5 +15,5 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
     .order("created_at");
   if (error) throw error;
   if (data.length === 0) notFound();
-  return <Conversation key={id} savedId={id} savedMessages={data} />;
+  return <Conversation key={id} id={id} savedMessages={data} />;
 }

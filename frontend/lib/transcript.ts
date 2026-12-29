@@ -5,10 +5,10 @@ const normalise = (sentence: string) => sentence.toLowerCase().replace(/[^\p{L}\
 
 /** Removes Whisper's two habits: inventing sign-offs over silence, and looping a sentence. */
 export function cleanTranscript(text: string): string {
-  if (SILENCE.test(normalise(text))) return "";
-  return text
+  const spoken = text
     .trim()
     .split(/(?<=[.!?])\s+/)
     .filter((sentence, i, all) => i === 0 || normalise(sentence) !== normalise(all[i - 1]))
     .join(" ");
+  return SILENCE.test(normalise(spoken)) ? "" : spoken;
 }

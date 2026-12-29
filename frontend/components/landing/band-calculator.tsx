@@ -36,7 +36,7 @@ export function BandCalculator() {
       <output className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-brand p-5 text-white">
         <span>
           <span className="block font-medium">Overall band</span>
-          <span className="mt-1 block text-sm text-white/85 tabular-nums">
+          <span className="mt-1 block text-sm text-white/90 tabular-nums">
             Average {average}. {rounding}.
           </span>
         </span>

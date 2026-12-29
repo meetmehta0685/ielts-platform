@@ -22,7 +22,10 @@ export const POST = route(async ({ user, supabase }) => {
     loadRecords(supabase),
   ]);
   if (error) throw error;
-  if (!profile?.exam_date) throw new ApiError(409, "Add your exam date and target band first.");
+  const today = new Date().toISOString().slice(0, 10);
+  if (!profile?.exam_date || profile.exam_date < today) {
+    throw new ApiError(409, "Your plan needs an upcoming exam date. Change yours from Home first.");
+  }
 
   const recentAverage = (module: string) => {
     const bands = records.filter((r) => r.module === module).slice(0, 5).map((r) => r.band);
@@ -33,7 +36,7 @@ export const POST = route(async ({ user, supabase }) => {
     { role: "system", content: SYSTEM_PROMPT },
     {
       role: "user",
-      content: `Today: ${new Date().toISOString().slice(0, 10)}
+      content: `Today: ${today}
 Exam date: ${profile.exam_date}
 Target band: ${profile.target_band}
 Current band, as they see it: ${profile.current_band ?? "not known"}

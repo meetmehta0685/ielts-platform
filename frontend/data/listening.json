@@ -5,6 +5,7 @@
     "minutes": 30,
     "instructions": "Listen to the library orientation audio and answer questions 1 to 5.",
     "audioUrl": "/audio/listening-test-1.mp3",
+    "transcript": "Hello everyone, and welcome! I'm Sarah, and I'm thrilled to be your guide for today's library orientation. Our library has a rich history, you know. It started with just one room back in 1923. Now look at us. We've grown so much. For all you humanities buffs, the archives are in the East Wing. Science folks, your journals are on the second floor. Remember, you can borrow up to 15 books for two weeks. Need a laptop? Grab one at the front desk, just bring it back before we close. Enjoy your time here!",
     "questions": [
       {
         "id": 1,
@@ -34,13 +35,13 @@
         "id": 4,
         "type": "true-false-not-given",
         "text": "Laptops can be rented from the library front desk for free.",
-        "answer": "TRUE"
+        "answer": "NOT GIVEN"
       },
       {
         "id": 5,
         "type": "fill-gap",
-        "text": "The library closes at _____ PM on weekends.",
-        "answer": "8"
+        "text": "Books can be borrowed for _____ weeks.",
+        "answer": "2"
       }
     ]
   }

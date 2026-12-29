@@ -74,7 +74,7 @@ export function Panel({
 /** What went wrong and what to do about it. */
 export function ErrorNote({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div role="alert" className="animate-settle rounded-xl bg-bad-tint p-4 text-[15px] leading-relaxed">
+    <div role="alert" className="animate-settle rounded-2xl bg-bad-tint p-4 text-[15px] leading-relaxed">
       <p className="font-medium text-bad">{title}</p>
       <div className="mt-1">{children}</div>
     </div>

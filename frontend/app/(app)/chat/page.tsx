@@ -7,8 +7,12 @@ import { loadSessions } from "./sessions";
 export default async function NewChatPage() {
   const { user } = await requireUser();
   const sessions = await loadSessions();
+  const id = crypto.randomUUID();
   return (
     <Conversation
+      // A new id each time, so "New" clears an unsaved conversation that is already open.
+      key={id}
+      id={id}
       intro={
         <PageTitle
           title={`What's your question, ${displayName(user).split(" ")[0]}?`}

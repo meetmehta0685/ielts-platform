@@ -6,10 +6,10 @@ import type { ListeningTest, Question, ReadingTest } from "./exam";
 type KeyedQuestion = Question & { answer: string };
 type WithKey<T> = Omit<T, "questions"> & { questions: KeyedQuestion[] };
 
-/** The bundled papers with their answer keys, which must never reach the browser before marking. */
+/** The bundled papers with their answer keys and transcripts, which must never reach the browser before marking. */
 export const TESTS = {
   reading: readingTests as WithKey<ReadingTest>[],
-  listening: listeningTests as WithKey<ListeningTest>[],
+  listening: listeningTests as (WithKey<ListeningTest> & { transcript: string })[],
 };
 
 export const TEST_TABLES = { reading: "reading_attempts", listening: "listening_attempts" } as const;
@@ -26,6 +26,6 @@ export function pickReadingTest(): ReadingTest {
 }
 
 export function pickListeningTest(): ListeningTest {
-  const test = pick(TESTS.listening);
-  return { ...test, questions: withoutKey(test.questions) };
+  const { id, title, minutes, instructions, audioUrl, questions } = pick(TESTS.listening);
+  return { id, title, minutes, instructions, audioUrl, questions: withoutKey(questions) };
 }

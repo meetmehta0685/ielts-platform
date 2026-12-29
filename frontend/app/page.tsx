@@ -16,7 +16,7 @@ const heading = "font-display text-[36px] text-balance sm:text-[52px]";
 const SITTING: { module: Module; minutes: number; time: string; body: string }[] = [
   { module: "Listening", minutes: 30, time: "30 min", body: "Questions to answer as you listen. Your raw score becomes a band." },
   { module: "Reading", minutes: 60, time: "60 min", body: "An academic passage, and a one-line reason for every answer you miss." },
-  { module: "Writing", minutes: 60, time: "60 min", body: "Task 1 in 20 minutes, Task 2 in 40, each marked on the four criteria with the errors shown in your text." },
+  { module: "Writing", minutes: 60, time: "60 min", body: "Task 1 in 20 minutes, Task 2 in 40, each marked on the four criteria with the errors shown in your text. The full mock sets Task 2." },
   { module: "Speaking", minutes: 14, time: "11–14 min", body: "Three parts. In the full mock, a live AI examiner interviews you by voice." },
 ];
 
@@ -29,7 +29,7 @@ const FAQ: { question: string; answer: ReactNode }[] = [
   {
     question: "Which modules can I practise?",
     answer:
-      "All four: Listening and Reading tests, Writing Tasks 1 and 2, and Speaking Parts 1, 2 and 3. The practice tests are shorter than the real papers, with one passage or recording and five questions each. The full mock runs all four in one sitting and ends in one report.",
+      "All four: Listening and Reading tests, Writing Tasks 1 and 2, and Speaking Parts 1, 2 and 3. The practice tests are shorter than the real papers, with one passage or recording and five questions each. The full mock runs all four in one sitting, with Writing Task 2 only, and ends in one report.",
   },
   {
     question: "Is it free?",
@@ -175,14 +175,14 @@ export default async function LandingPage() {
               <h2 id="cta-title" className="max-w-[14ch] font-display text-[40px] text-balance sm:text-[60px]">
                 Sit your first test today.
               </h2>
-              <p className="mt-5 max-w-[40ch] text-[17px] text-white/85">
+              <p className="mt-5 max-w-[40ch] text-[17px] text-white/90">
                 Practise one module or sit the full mock. Every result is saved to your account.
               </p>
             </div>
             <ButtonLink
               href={signedIn ? "/simulator" : "/auth/signup"}
               size="lg"
-              className="self-start bg-white text-ink hover:bg-white/90 lg:self-auto"
+              className="self-start bg-white text-ink focus-visible:outline-white hover:bg-white/90 lg:self-auto"
             >
               {signedIn ? "Sit the full mock" : "Create a free account"}
             </ButtonLink>

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useDictation } from "@/hooks/use-dictation";
+import { useMounted } from "@/hooks/use-mounted";
 import { errorMessage, mark } from "@/lib/client";
 import { MIN_ANSWER_WORDS, SPEAKING_PARTS, type SpeakingPart } from "@/lib/speaking";
 import { speak } from "@/lib/speech";
@@ -18,6 +19,7 @@ import { countWords, formatClock, plural } from "@/lib/utils";
 /** One part of the speaking test: hear the question, prepare if the part allows it, record, then get it marked. */
 export function SpeakingPractice({ part }: { part: SpeakingPart }) {
   const router = useRouter();
+  const mounted = useMounted();
   const [preparing, setPreparing] = useState(false);
   const [marking, setMarking] = useState(false);
   const [transcript, setTranscript] = useState("");
@@ -40,14 +42,19 @@ export function SpeakingPractice({ part }: { part: SpeakingPart }) {
     setError(null);
     recorder.start();
   };
-  const [prepLeft] = useCountdown(part.prepSeconds, preparing, record);
+  const [prepLeft, setPrepLeft] = useCountdown(part.prepSeconds, preparing, record);
+
+  const prepare = () => {
+    setPrepLeft(part.prepSeconds);
+    setPreparing(true);
+  };
 
   const submit = async () => {
     setMarking(true);
     setError(null);
     try {
       const { id } = await mark("/api/speaking", { part: part.part, transcript });
-      router.push(`/speaking/${id}`);
+      if (mounted.current) router.push(`/speaking/${id}`);
     } catch (error) {
       setError(errorMessage(error));
       setMarking(false);
@@ -135,13 +142,13 @@ export function SpeakingPractice({ part }: { part: SpeakingPart }) {
           )}
           {error && (
             <div className="mb-6">
-              <ErrorNote title="That did not go through.">{error}</ErrorNote>
+              <ErrorNote title="Your answer was not marked.">{error}</ErrorNote>
             </div>
           )}
 
           <div className="flex flex-col gap-2.5">
             {phase === "ready" && part.prepSeconds > 0 && (
-              <Button onClick={() => setPreparing(true)} variant="accent" size="lg">
+              <Button onClick={prepare} variant="accent" size="lg">
                 Start preparing
               </Button>
             )}

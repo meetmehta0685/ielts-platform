@@ -35,7 +35,7 @@ export function MockReport({ name, results }: { name: string; results: (Marked |
           <span className="font-medium">{name}</span>
           {formatDate(new Date().toISOString(), { day: "numeric", month: "long", year: "numeric" })}
         </p>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border ring-1 ring-border md:grid-cols-[repeat(4,1fr)_1.5fr]">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border ring-1 ring-border md:grid-cols-[repeat(4,1fr)_1.5fr]">
           {MODULES.map((module, i) => {
             const result = results[i];
             return (
@@ -58,7 +58,13 @@ export function MockReport({ name, results }: { name: string; results: (Marked |
           })}
           <div className="col-span-2 bg-panel p-4 md:col-span-1">
             <dt className="text-[13px] text-soft">Overall band</dt>
-            <dd className="mt-2 font-display text-[88px] tabular-nums">{formatBand(overall)}</dd>
+            <dd className="mt-2">
+              {overall === null ? (
+                <span className="text-[15px] text-soft">Needs all four papers</span>
+              ) : (
+                <span className="font-display text-[88px] tabular-nums">{formatBand(overall)}</span>
+              )}
+            </dd>
           </div>
         </dl>
         <p className="mt-5 text-sm text-soft">A practice estimate, not an official IELTS result.</p>

@@ -7,7 +7,7 @@ const INSTRUCTIONS: Record<Question["type"], string> = {
   "true-false-not-given":
     "Do these statements agree with the information given? Choose True if they do, False if they contradict it, or Not given if there is no information on this.",
   "multiple-choice": "Choose the correct answer.",
-  "fill-gap": "Complete the sentence. Write no more than two words and/or a number.",
+  "fill-gap": "Complete the sentence. Write no more than two words and/or a number, and write numbers as figures.",
 };
 
 /** The question list, with the exam's instruction wherever the question type changes. */

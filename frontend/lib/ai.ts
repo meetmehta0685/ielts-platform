@@ -14,9 +14,7 @@ const PROVIDERS: { url: string; key: string; params: Record<string, unknown> }[]
   {
     url: "https://openrouter.ai/api/v1/chat/completions",
     key: "OPENROUTER_API_KEY",
-    params: {
-      models: ["google/gemma-4-31b-it:free", "poolside/laguna-s-2.1:free", "google/gemma-4-26b-a4b-it:free"],
-    },
+    params: { models: ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"] },
   },
 ];
 

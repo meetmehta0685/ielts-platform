@@ -14,7 +14,7 @@ export type StudyPlan = z.infer<typeof planSchema>;
 export const parsePlan = (json: unknown): StudyPlan | null => planSchema.safeParse(json).data ?? null;
 
 /** The key a ticked task is stored under in `completed_tasks`; both arguments are list indexes. */
-export const taskKey = (week: number, task: number) => `${week + 1}-${task}`;
+const taskKey = (week: number, task: number) => `${week + 1}-${task}`;
 
 /** Each week with its tasks' done state, and the overall count. */
 export function planProgress(plan: StudyPlan) {

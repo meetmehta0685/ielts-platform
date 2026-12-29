@@ -42,7 +42,7 @@ export const POST = route(async ({ request, user, supabase }) => {
     const session = supabase.from("chat_sessions");
     const { error: sessionError } = recent.length
       ? await session.update({ updated_at: new Date().toISOString() }).eq("id", sessionId)
-      : await session.insert({ id: sessionId, user_id: user.id, title: message.slice(0, 60) });
+      : await session.upsert({ id: sessionId, user_id: user.id, title: message.slice(0, 60) });
     if (sessionError) throw sessionError;
 
     const { error: messageError } = await supabase.from("chat_messages").insert([

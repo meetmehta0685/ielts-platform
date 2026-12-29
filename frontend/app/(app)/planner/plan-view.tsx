@@ -7,7 +7,7 @@ import { Page, Panel, ProgressBar } from "@/components/page";
 import { ButtonLink } from "@/components/ui/button";
 import { planProgress, type StudyPlan } from "@/lib/plan";
 import { cn } from "@/lib/utils";
-import { saveCompletedTasks } from "./actions";
+import { setTaskDone } from "./actions";
 import { BuildPlanButton } from "./build-plan-button";
 
 export function PlanView({ plan }: { plan: StudyPlan }) {
@@ -16,12 +16,12 @@ export function PlanView({ plan }: { plan: StudyPlan }) {
   const allDone = completed === total;
 
   const toggle = async (key: string) => {
-    const next = doneKeys.includes(key) ? doneKeys.filter((k) => k !== key) : [...doneKeys, key];
-    setDoneKeys(next);
+    const flip = (keys: string[]) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]);
+    setDoneKeys(flip);
     try {
-      await saveCompletedTasks(next);
+      await setTaskDone(key, !doneKeys.includes(key));
     } catch {
-      setDoneKeys(doneKeys);
+      setDoneKeys(flip);
       toast.error("That tick didn't save. Try again.");
     }
   };

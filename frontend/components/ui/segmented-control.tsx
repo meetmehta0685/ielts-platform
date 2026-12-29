@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({
     <fieldset
       aria-label={label}
       disabled={disabled}
-      className="inline-flex max-w-full gap-[3px] rounded-full bg-panel-strong p-[3px] disabled:opacity-60"
+      className="inline-flex max-w-full min-w-0 gap-[3px] overflow-x-auto [scrollbar-width:none] rounded-full bg-panel-strong p-[3px] disabled:opacity-60"
     >
       {options.map((option) => (
         <label

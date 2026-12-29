@@ -36,7 +36,7 @@ export function withOverallBand<T extends { feedback_json: unknown } & Record<st
   return { ...mark, band_score: overallBand(criteria) };
 }
 
-export type Correction = z.infer<typeof correction>;
+type Correction = z.infer<typeof correction>;
 
 export type WritingSubmission = z.infer<typeof writingMarkSchema> & {
   task_type: "task1" | "task2";
@@ -52,13 +52,22 @@ export type SpeakingSubmission = z.infer<typeof speakingMarkSchema> & {
   band_score: number;
 };
 
+/** A position between two letters or digits, where no quoted phrase can start or end. */
+const INSIDE_WORD = String.raw`(?<=[\p{L}\p{N}])(?=[\p{L}\p{N}])`;
+
+/** Where a phrase first appears as whole words, or -1. */
+function findPhrase(text: string, phrase: string): number {
+  const literal = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return phrase ? text.search(new RegExp(`(?!${INSIDE_WORD})${literal}(?!${INSIDE_WORD})`, "u")) : -1;
+}
+
 /**
  * Splits an essay around its corrections, in reading order. A correction whose words are not in the
  * essay, or overlap an earlier one, is left out.
  */
 export function applyCorrections(essay: string, corrections: Correction[]): (string | Correction)[] {
   const found = corrections
-    .map((correction) => ({ correction, start: correction.original ? essay.indexOf(correction.original) : -1 }))
+    .map((correction) => ({ correction, start: findPhrase(essay, correction.original) }))
     .filter(({ start }) => start >= 0)
     .sort((a, b) => a.start - b.start);
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** A modal question, open for as long as it is rendered. Escape and `onClose` mean "never mind". */
+/** A modal question. Escape and any `type="submit"` button close it, which calls `onClose`. */
 export function Dialog({
   title,
   body,
@@ -27,7 +27,9 @@ export function Dialog({
         {title}
       </h2>
       <p className="mt-2 text-[15px] text-soft">{body}</p>
-      <div className="mt-6 flex flex-wrap justify-end gap-2">{children}</div>
+      <form method="dialog" className="mt-6 flex flex-wrap justify-end gap-2">
+        {children}
+      </form>
     </dialog>
   );
 }

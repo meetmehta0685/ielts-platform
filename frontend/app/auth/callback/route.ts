@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const cookieStore = await cookies();
   const next = cookieStore.get("next-path")?.value;
-  cookieStore.delete("next-path");
+  cookieStore.delete({ name: "next-path", path: "/auth/callback" });
 
   const supabase = await createServerSupabase();
   const { error } = code ? await supabase.auth.exchangeCodeForSession(code) : { error: "No code" };

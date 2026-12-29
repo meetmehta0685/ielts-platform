@@ -6,7 +6,8 @@ import { ProductMark } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useCountdown } from "@/hooks/use-countdown";
-import { errorMessage } from "@/lib/client";
+import { useMounted } from "@/hooks/use-mounted";
+import { errorMessage, type Marked } from "@/lib/client";
 import { cn, formatClock } from "@/lib/utils";
 import { Dialog } from "./dialog";
 
@@ -17,6 +18,7 @@ type TextSize = keyof typeof TEXT_SIZES;
 export type PaperProps = {
   /** The line under the paper's name, such as the test's title. */
   context: string;
+  onMarked: (marked: Marked) => void;
   /** Mock test only: move on with this paper unmarked. */
   onSkip?: () => void;
 };
@@ -25,8 +27,8 @@ type Status = "working" | "leaving" | "submitting" | "marking" | { failed: strin
 
 /**
  * A paper as the computer-delivered test shows it: the clock, a text size control, Exit and Submit.
- * It submits when the time runs out, and stays on its marking screen once `onSubmit` succeeds, so
- * the caller moves the learner on.
+ * It submits when the time runs out, and stays on its marking screen once marked, so `onMarked`
+ * moves the learner on.
  */
 export function ExamFrame({
   name,
@@ -34,6 +36,7 @@ export function ExamFrame({
   minutes,
   warning,
   onSubmit,
+  onMarked,
   onSkip,
   children,
 }: PaperProps & {
@@ -41,10 +44,11 @@ export function ExamFrame({
   minutes: number;
   /** Asked about before submitting, such as questions left blank. */
   warning?: string | false;
-  onSubmit: () => Promise<void>;
+  onSubmit: () => Promise<Marked>;
   children: ReactNode;
 }) {
   const router = useRouter();
+  const mounted = useMounted();
   const [status, setStatus] = useState<Status>("working");
   const [showClock, setShowClock] = useState(true);
   const [textSize, setTextSize] = useState<TextSize>("standard");
@@ -54,7 +58,8 @@ export function ExamFrame({
   const submit = async () => {
     setStatus("marking");
     try {
-      await onSubmit();
+      const marked = await onSubmit();
+      if (mounted.current) onMarked(marked);
     } catch (error) {
       setStatus({ failed: errorMessage(error) });
     }
@@ -79,15 +84,13 @@ export function ExamFrame({
           type="button"
           onClick={() => setShowClock(!showClock)}
           title={showClock ? "Hide the time" : "Show the time"}
-          className="rounded-sm px-2 hover:bg-panel-hover"
+          aria-label={showClock ? `Time left ${formatClock(left)}` : "Time left, hidden"}
+          className={cn(
+            "rounded-sm px-2 text-[26px] font-medium tabular-nums hover:bg-panel-hover sm:text-[30px]",
+            left <= 300 && "text-bad"
+          )}
         >
-          <span
-            role="timer"
-            aria-label="Time left"
-            className={cn("text-[26px] font-medium tabular-nums sm:text-[30px]", left <= 300 && "text-bad")}
-          >
-            {showClock ? formatClock(left) : "–:––"}
-          </span>
+          {showClock ? formatClock(left) : "–:––"}
         </button>
 
         <div className="flex items-center justify-end gap-2">
@@ -132,7 +135,7 @@ export function ExamFrame({
           body="It will not be marked or saved. Papers you have already submitted stay in your results."
           onClose={resume}
         >
-          <Button variant="secondary" onClick={resume}>
+          <Button type="submit" variant="secondary">
             Keep going
           </Button>
           <Button onClick={() => router.push("/dashboard")}>Leave</Button>
@@ -140,7 +143,7 @@ export function ExamFrame({
       )}
       {status === "submitting" && (
         <Dialog title="Submit your answers?" body={warning} onClose={resume}>
-          <Button variant="secondary" onClick={resume}>
+          <Button type="submit" variant="secondary">
             Keep going
           </Button>
           <Button variant="accent" onClick={submit}>
@@ -149,8 +152,8 @@ export function ExamFrame({
         </Dialog>
       )}
       {failed && (
-        <Dialog title="This paper was not marked." body={`${failed} Your answers are still here.`} onClose={resume}>
-          <Button variant="ghost" onClick={resume}>
+        <Dialog title="This paper was not marked." body={failed} onClose={resume}>
+          <Button type="submit" variant="ghost">
             Back to the paper
           </Button>
           {onSkip && (

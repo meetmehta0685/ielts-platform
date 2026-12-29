@@ -9,12 +9,12 @@ export const metadata: Metadata = { title: "Study plan" };
 
 export default async function PlannerPage() {
   const { supabase } = await requireUser();
-  const { data, error } = await supabase.from("study_plans").select("plan_json, updated_at").maybeSingle();
+  const { data, error } = await supabase.from("study_plans").select("plan_json").maybeSingle();
   if (error) throw error;
   const plan = parsePlan(data?.plan_json);
 
   // The key starts the ticks afresh when the plan is rebuilt.
-  if (plan) return <PlanView key={data!.updated_at} plan={plan} />;
+  if (plan) return <PlanView key={JSON.stringify(plan.weekly_plans)} plan={plan} />;
   return (
     <Page
       title="No study plan yet."

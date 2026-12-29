@@ -19,9 +19,8 @@
   --color-brand-hover: #2440e6;
   --color-brand-tint: #ebeeff;
   --color-good: #0f7a47;
-  --color-bad: #d0343a;
+  --color-bad: #c42f35;
   --color-bad-tint: #fdecec;
-  --color-bad-tint-hover: #fadcdd;
 
   /* One hue per module, used only to mark that module's data. */
   --color-listening: #e2601f;
@@ -32,12 +31,9 @@
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 16px;
 
   --shadow-tile: 0 0 0 1px rgb(12 12 18 / 0.08);
 
-  --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* New content settles in from just below; work in progress breathes. */

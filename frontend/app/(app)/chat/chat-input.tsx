@@ -37,6 +37,8 @@ export function ChatInput({ busy, onSend }: { busy: boolean; onSend: (question: 
           onChange={(event) => setText(event.target.value)}
           onKeyDown={sendOnEnter}
           placeholder={recording ? "Listening. Press stop when you finish." : "Ask about any part of the test"}
+          readOnly={busy}
+          autoFocus
           rows={1}
           maxLength={4000}
           className="field-sizing-content max-h-[200px] min-w-0 flex-1 resize-none py-2 outline-none placeholder:text-soft"

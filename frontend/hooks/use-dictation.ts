@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { errorMessage, post } from "@/lib/client";
 import { useCountdown } from "./use-countdown";
+import { useMounted } from "./use-mounted";
 
 const extension = (mimeType: string) => (mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm");
 
@@ -16,18 +17,12 @@ export function useDictation({
 }) {
   const [status, setStatus] = useState<"idle" | "starting" | "recording" | "transcribing">("idle");
   const recorder = useRef<MediaRecorder | null>(null);
-  const mounted = useRef(false);
+  const mounted = useMounted();
 
   const stop = () => recorder.current?.stop();
   const [left, setLeft] = useCountdown(maxSeconds, status === "recording", stop);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      recorder.current?.stream.getTracks().forEach((track) => track.stop());
-    };
-  }, []);
+  useEffect(() => () => recorder.current?.stream.getTracks().forEach((track) => track.stop()), []);
 
   const transcribe = async (audio: Blob) => {
     setStatus("transcribing");

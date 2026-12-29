@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Textarea } from "@/components/ui/input";
-import { mark, type Marked } from "@/lib/client";
+import { mark } from "@/lib/client";
 import { countWords } from "@/lib/utils";
 import { PAPERS, type WritingTask } from "@/lib/writing";
 import { ExamFrame, type PaperProps } from "./exam-frame";
@@ -12,9 +12,8 @@ import { SplitPane } from "./split-pane";
 export function EssayPaper({
   task,
   question,
-  onMarked,
   ...frame
-}: PaperProps & { task: WritingTask; question: string; onMarked: (marked: Marked) => void }) {
+}: PaperProps & { task: WritingTask; question: string }) {
   const [essay, setEssay] = useState("");
   const { name, minutes, minWords, intro, outro } = PAPERS[task];
   const words = countWords(essay);
@@ -27,7 +26,7 @@ export function EssayPaper({
       warning={
         words < minWords && `You have written ${words} of at least ${minWords} words. Short answers lose marks.`
       }
-      onSubmit={async () => onMarked(await mark("/api/writing", { task_type: task, prompt: question, essay }))}
+      onSubmit={() => mark("/api/writing", { task_type: task, prompt: question, essay })}
     >
       <SplitPane
         left={{
