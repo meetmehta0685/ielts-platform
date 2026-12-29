@@ -42,5 +42,6 @@ works without it.
 1. **Supabase**: `npx supabase link`, then `npx supabase db push`. In Authentication > URL Configuration, set the site
    URL and allow `https://<your-domain>/auth/callback`. For Google sign-in, enable the Google provider.
 2. **Vercel**: import the repository with `frontend` as the root directory and add the variables from
-   `frontend/.env.example`.
+   `frontend/.env.example`. `frontend/vercel.json` runs the app in Tokyo, beside the database; change it if yours is
+   elsewhere.
 3. **Render**: create a Blueprint from `render.yaml` for the examiner worker, with the same LiveKit credentials.
