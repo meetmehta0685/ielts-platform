@@ -1,4 +1,4 @@
-# IELTS Prep
+# Half Band
 
 Timed IELTS practice for all four modules. AI marks Writing and Speaking against the public band descriptors; Reading
 and Listening are scored from an answer key.

@@ -13,18 +13,30 @@ export const TESTS = {
 
 export const TEST_TABLES = { reading: "reading_attempts", listening: "listening_attempts" } as const;
 
-const pick = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)];
-
 const withoutKey = (questions: KeyedQuestion[]): Question[] =>
   questions.map(({ id, type, text, options }) => ({ id, type, text, options }));
 
-/** A random paper, safe to send to the browser. */
-export function pickReadingTest(): ReadingTest {
-  const test = pick(TESTS.reading);
-  return { ...test, questions: withoutKey(test.questions) };
-}
+/** Every paper, safe to send to the browser. */
+export const readingPapers = (): ReadingTest[] =>
+  TESTS.reading.map(({ id, title, minutes, passage, questions }) => ({
+    id,
+    title,
+    minutes,
+    passage,
+    questions: withoutKey(questions),
+  }));
 
-export function pickListeningTest(): ListeningTest {
-  const { id, title, minutes, instructions, audioUrl, questions } = pick(TESTS.listening);
-  return { id, title, minutes, instructions, audioUrl, questions: withoutKey(questions) };
-}
+export const listeningPapers = (): ListeningTest[] =>
+  TESTS.listening.map(({ id, title, minutes, instructions, audioUrl, peaks, questions }) => ({
+    id,
+    title,
+    minutes,
+    instructions,
+    audioUrl,
+    peaks,
+    questions: withoutKey(questions),
+  }));
+
+/** The papers with the ones this learner has not sat first. `taken` holds the titles of those they have. */
+export const freshFirst = <T extends { title: string }>(papers: T[], taken: string[]): T[] =>
+  papers.toSorted((a, b) => Number(taken.includes(a.title)) - Number(taken.includes(b.title)));

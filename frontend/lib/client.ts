@@ -1,4 +1,7 @@
+import { fresh } from "./fresh";
 import type { Answers, ListeningTest, ReadingTest } from "./exam";
+
+export const OFFLINE = "We couldn’t reach the server. Check your connection and try again.";
 
 export const errorMessage = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong. Try again.");
 
@@ -11,7 +14,7 @@ export async function post(path: string, body: unknown = {}, signal?: AbortSigna
     body: isForm ? body : JSON.stringify(body),
     signal,
   }).catch((error) => {
-    throw signal?.aborted ? error : new Error("We couldn't reach the server. Check your connection and try again.");
+    throw signal?.aborted ? error : new Error(OFFLINE);
   });
   if (response.ok) return response;
   const failure = await response.json().catch(() => null);
@@ -21,8 +24,11 @@ export async function post(path: string, body: unknown = {}, signal?: AbortSigna
 /** A saved, marked attempt. */
 export type Marked = { id: string; band_score: number };
 
-export const mark = async (path: "/api/writing" | "/api/speaking" | "/api/tests", body: unknown): Promise<Marked> =>
-  (await post(path, body)).json();
+export const mark = async (path: "/api/writing" | "/api/speaking" | "/api/tests", body: unknown): Promise<Marked> => {
+  const marked: Marked = await (await post(path, body)).json();
+  fresh.add(marked.id);
+  return marked;
+};
 
 export const markTest = (test: ReadingTest | ListeningTest, answers: Answers) =>
   mark("/api/tests", { module: "passage" in test ? "reading" : "listening", test_id: test.id, answers });

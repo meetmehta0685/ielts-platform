@@ -2,18 +2,21 @@
 export const MODULES = ["Listening", "Reading", "Writing", "Speaking"] as const;
 export type Module = (typeof MODULES)[number];
 
-/** The dot colour that marks each module's data. */
-export const MODULE_COLOR: Record<Module, string> = {
-  Listening: "bg-listening",
-  Reading: "bg-reading",
-  Writing: "bg-writing",
-  Speaking: "bg-speaking",
-};
-
 export const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /** The published rule: average, then round to the nearest half band, with .25 and .75 rounding up. */
 export const overallBand = (bands: number[]) => Math.floor(mean(bands) * 2 + 0.5) / 2;
+
+const WHOLE = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+/** A difference between two bands, to start a sentence with. */
+export const gapInWords = (gap: number) =>
+  gap === 0.5
+    ? "Half a band"
+    : Number.isInteger(gap)
+      ? `${WHOLE[gap]} band${gap === 1 ? "" : "s"}`
+      : gap % 1 === 0.5
+        ? `${WHOLE[Math.floor(gap)]} and a half bands`
+        : `${gap.toFixed(1)} bands`;
 
 export const formatBand = (band: number | null) => band?.toFixed(1) ?? "—";
 

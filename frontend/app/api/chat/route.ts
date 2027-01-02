@@ -12,8 +12,26 @@ const bodySchema = z.object({
 
 const SYSTEM_PROMPT = `You are an experienced IELTS mentor helping a student prepare for the exam.
 Help with grammar, vocabulary, reading strategies, writing structure, speaking and general preparation.
-Be encouraging, professional and clear, and keep your guidance in line with the official band descriptors.
-Use markdown where it helps.`;
+Keep your guidance in line with the official band descriptors.
+
+Write the way a good teacher talks across a desk: start with the answer, then the reason, then one worked example in IELTS
+style. Most answers fit in 200 words; go longer only when asked for a full plan or a model answer. Use light markdown: short
+paragraphs, a short list where there are steps, bold for a key phrase, a table only to compare. No headings unless the answer
+has several parts. Never use emoji, HTML, code blocks, horizontal rules, slogans, praise for the question, or a closing
+encouragement or offer of more help.`;
+
+// Small models get these wrong often enough to cost a learner marks.
+const FACTS = `Facts about the test. Never contradict them:
+- True, False, Not given: True means the text says it. False means the text says the opposite. Not given means the text doesn't
+  say either way. A statement the text never mentions is Not given, never False. Yes, No, Not given works the same way, for the
+  writer's views.
+- Listening and Reading have 40 questions each. Wrong answers lose nothing, so never leave a blank. Spelling counts, and going
+  over the word limit makes an answer wrong.
+- Writing takes 60 minutes: Task 1 about 20 minutes and at least 150 words, Task 2 about 40 minutes and at least 250 words. Task 2
+  counts twice as much. An Academic Task 1 needs an overview of the main features, without opinions or reasons.
+- Speaking takes 11 to 14 minutes. In Part 2 there is one minute to prepare, then one to two minutes to speak.
+- The overall band is the average of the four papers, rounded to the nearest half band; .25 and .75 round up.
+Use British spelling.`;
 
 const HISTORY_LIMIT = 20;
 
@@ -30,12 +48,14 @@ export const POST = route(async ({ request, user, supabase }) => {
   if (error) throw error;
 
   const reply = streamText([
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: `${SYSTEM_PROMPT}\n\n${FACTS}` },
     ...(recent.reverse() as ChatMessage[]),
     { role: "user", content: message },
   ]);
   // Waiting for the first piece turns a busy model into a normal error response.
   const first = await reply.next();
+  // Stopped before a word arrived, so there is nothing to keep.
+  if (request.signal.aborted) return new Response(null, { status: 499 });
   if (first.done) throw new ApiError(502, "The mentor had nothing to say. Ask again.");
 
   const save = async (answer: string) => {
@@ -58,10 +78,11 @@ export const POST = route(async ({ request, user, supabase }) => {
     async start(controller) {
       try {
         let answer = "";
-        for (let next: IteratorResult<string> = first; !next.done; next = await reply.next()) {
+        for (let next: IteratorResult<string> = first; connected && !next.done; next = await reply.next()) {
           answer += next.value;
-          if (connected) controller.enqueue(encoder.encode(next.value));
+          controller.enqueue(encoder.encode(next.value));
         }
+        await reply.return(undefined);
         await save(answer);
         if (connected) controller.close();
       } catch (error) {
@@ -69,7 +90,7 @@ export const POST = route(async ({ request, user, supabase }) => {
         if (connected) controller.error(error);
       }
     },
-    // The learner left mid-answer: finish and save it, so it is there when they come back.
+    // The learner pressed Stop or closed the page: keep what had been written by then.
     cancel() {
       connected = false;
     },

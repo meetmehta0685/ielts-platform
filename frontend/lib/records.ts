@@ -25,7 +25,7 @@ export async function loadRecords(supabase: SupabaseClient): Promise<AttemptReco
     table: string,
     module: Module,
     columns: string,
-    describe: (row: T) => { title: string; rawScore?: string }
+    describe: (row: T) => { title: string; rawScore?: string },
   ): Promise<AttemptRecord[]> => {
     const { data, error } = await supabase
       .from(table)
@@ -65,4 +65,33 @@ export async function loadAttempt<T>(table: string, id: string): Promise<T> {
   if (error) throw error;
   if (!data) notFound();
   return data;
+}
+
+/** The learner's target band, or null before they have set one. */
+export async function loadTarget(): Promise<number | null> {
+  const { user, supabase } = await requireUser();
+  const { data, error } = await supabase.from("profiles").select("target_band").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  return data?.target_band ?? null;
+}
+
+/** The highest band the learner has reached in writing, whichever the task. */
+export async function loadBestEssay(): Promise<number | null> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("writing_submissions")
+    .select("band_score")
+    .order("band_score", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.band_score ?? null;
+}
+
+/** The highest band on each paper the learner has sat in one module, by the paper's title. */
+export async function loadBest(table: "reading_attempts" | "listening_attempts"): Promise<Record<string, number>> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.from(table).select("test_title, band_score").order("band_score");
+  if (error) throw error;
+  return Object.fromEntries(data.map(({ test_title, band_score }) => [test_title, band_score]));
 }

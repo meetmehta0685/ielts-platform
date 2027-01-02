@@ -4,8 +4,8 @@ import { ApiError } from "./api";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
-// Free tiers cap each model separately, so a request walks this list until one answers. Groq allows
-// about 1,000 requests a day per model; OpenRouter's free tier only 50 in total, so it goes last.
+// Free tiers cap each model separately, so a request walks this list until one answers. OpenRouter's free tier
+// allows the fewest requests a day, so it goes last.
 const GROQ = { url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY" };
 const PROVIDERS: { url: string; key: string; params: Record<string, unknown> }[] = [
   { ...GROQ, params: { model: "openai/gpt-oss-120b", reasoning_effort: "low" } },
@@ -40,19 +40,42 @@ async function request(params: Record<string, unknown>, signal: AbortSignal): Pr
   throw new ApiError(503, "The AI is busy right now. Try again in a minute.");
 }
 
-/** Asks for JSON and validates it, trying once more when the reply does not fit the schema. */
-export async function completeJson<T>(schema: z.ZodType<T>, messages: ChatMessage[], timeoutMs = 100_000): Promise<T> {
+/**
+ * Asks for JSON and validates it, trying once more when the reply does not fit the schema. `fault` can say what is wrong
+ * with a reply that fits: the model is told and tries again, and if that is no better the reply still does.
+ */
+export async function completeJson<T>(
+  schema: z.ZodType<T>,
+  messages: ChatMessage[],
+  timeoutMs = 100_000,
+  fault?: (reply: T) => string | null,
+): Promise<T> {
   const signal = AbortSignal.timeout(timeoutMs);
+  let usable: { reply: T } | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await request({ messages, response_format: { type: "json_object" } }, signal);
+    const response = await request({ messages, response_format: { type: "json_object" } }, signal).catch((error) => {
+      if (usable) return null;
+      throw error;
+    });
+    if (!response) break;
     const reply: string = (await response.json()).choices?.[0]?.message?.content ?? "";
     try {
       // Some models wrap the object in a code fence or a sentence.
-      return schema.parse(JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1)));
+      const parsed = schema.parse(JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1)));
+      const wrong = fault?.(parsed);
+      if (!wrong) return parsed;
+      console.warn("[AI] Asked to improve a reply:", wrong);
+      usable = { reply: parsed };
+      messages = [
+        ...messages,
+        { role: "assistant", content: reply },
+        { role: "user", content: `${wrong} Send the whole JSON object again, corrected.` },
+      ];
     } catch (error) {
       console.warn("[AI] Unusable reply:", error);
     }
   }
+  if (usable) return usable.reply;
   throw new ApiError(502, "The AI sent back an answer we could not read. Try again.");
 }
 

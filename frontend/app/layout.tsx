@@ -1,24 +1,26 @@
-import type { Metadata } from "next";
-import { Toaster } from "sonner";
+import type { Metadata, Viewport } from "next";
+import { Hanken_Grotesk } from "next/font/google";
+import { LinkGuard } from "@/components/link-guard";
+import { Toasts } from "@/components/ui/toasts";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
+const hanken = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-hanken" });
+
 export const metadata: Metadata = {
-  title: { default: "IELTS Prep: timed practice, marked by AI", template: "%s · IELTS Prep" },
-  description:
-    "Practise all four IELTS modules against the clock and get a band for every attempt.",
+  title: { default: `${BRAND}: timed IELTS practice, properly marked`, template: `%s · ${BRAND}` },
+  description: "Sit timed IELTS papers in Listening, Reading, Writing and Speaking. Get a band and see what cost you marks, straight away.",
 };
+
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en-GB" data-scroll-behavior="smooth" className={hanken.variable}>
       <body>
         {children}
-        <Toaster position="bottom-right" style={{ fontFamily: "inherit" }} />
+        <Toasts />
+        <LinkGuard />
       </body>
     </html>
   );

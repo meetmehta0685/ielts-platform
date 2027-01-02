@@ -1,46 +1,41 @@
 "use client";
 
 import { useState } from "react";
-import { ModuleName } from "@/components/page";
-import { Select } from "@/components/ui/input";
+import { Band, BandSlider } from "@/components/band";
 import { formatBand, mean, MODULES, overallBand } from "@/lib/bands";
 
-const BANDS = Array.from({ length: 19 }, (_, i) => 9 - i / 2);
-
+/** Four bands in, one overall out, worked out again at every change. */
 export function BandCalculator() {
-  const [bands, setBands] = useState([7.5, 6.5, 6, 6.5]);
+  const [bands, setBands] = useState([7, 6.5, 5.5, 5.5]);
   const average = mean(bands);
   const overall = overallBand(bands);
-  const rounding = overall === average ? "That is already a band" : `Rounded ${overall > average ? "up" : "down"}`;
+  const rounding = overall === average ? "already a band" : `rounded ${overall > average ? "up" : "down"} to the nearest half`;
 
   return (
-    <div className="rounded-2xl p-5 shadow-tile sm:p-7 lg:col-span-7">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-center">
+      <div className="border-y">
         {MODULES.map((module, i) => (
-          <label key={module} className="flex flex-col gap-2 text-sm">
-            <ModuleName module={module} />
-            <Select
-              value={bands[i]}
-              onChange={(event) => setBands(bands.with(i, Number(event.target.value)))}
-              className="h-14 font-display text-2xl tabular-nums"
-            >
-              {BANDS.map((band) => (
-                <option key={band} value={band}>
-                  {formatBand(band)}
-                </option>
-              ))}
-            </Select>
-          </label>
+          <div
+            key={module}
+            data-paper={module}
+            className="grid grid-cols-[1fr_auto] items-center gap-x-8 border-b py-3 last:border-0 sm:grid-cols-[90px_minmax(0,1fr)_40px]"
+          >
+            <span className="text-[17px] font-medium">{module}</span>
+            <div className="max-sm:order-last max-sm:col-span-2">
+              <BandSlider label={`${module} band`} value={bands[i]} onChange={(band) => setBands(bands.with(i, band))} className="h-7" />
+            </div>
+            <span aria-hidden className="text-right text-[20px] font-semibold">
+              {formatBand(bands[i])}
+            </span>
+          </div>
         ))}
       </div>
-      <output className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-brand p-5 text-white">
-        <span>
-          <span className="block font-medium">Overall band</span>
-          <span className="mt-1 block text-sm text-white/90 tabular-nums">
-            Average {average}. {rounding}.
-          </span>
+      <output className="block">
+        <span className="label block">Overall band</span>
+        <Band key={overall} band={overall} className="mt-2 -ml-1 display text-[132px] sm:text-[160px]" />
+        <span className="mt-3 block text-[16px] leading-normal text-soft">
+          The average is {average}, {rounding}.
         </span>
-        <span className="font-display text-[44px] tabular-nums">{formatBand(overall)}</span>
       </output>
     </div>
   );

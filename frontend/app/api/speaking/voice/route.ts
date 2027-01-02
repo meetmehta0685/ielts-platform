@@ -17,7 +17,7 @@ export const GET = route(async ({ request }) => {
   });
   if (!response.ok) {
     console.error("[ElevenLabs]", response.status, await response.text());
-    throw new ApiError(502, "The examiner's voice is unavailable.");
+    throw new ApiError(502, "The examiner’s voice is unavailable.");
   }
   return new Response(response.body, {
     headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=86400" },

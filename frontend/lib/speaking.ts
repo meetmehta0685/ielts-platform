@@ -22,16 +22,16 @@ const cueText = ({ topic, bullets, closing }: CueCard) => `${topic} You should s
 export const SPEAKING_PARTS: SpeakingPart[] = [
   {
     part: 1,
-    heading: "Part 1, the interview.",
+    heading: "The interview",
     lead: "Short, natural answers about you and your life. Speak for up to a minute.",
     question:
-      "Let's talk about your hometown. Describe the town or city where you grew up. Is it a good place for young people to live, and why?",
+      "Let’s talk about your hometown. Describe the town or city where you grew up. Is it a good place for young people to live, and why?",
     prepSeconds: 0,
     answerSeconds: 60,
   },
   {
     part: 2,
-    heading: "Part 2, the long turn.",
+    heading: "The long turn",
     lead: "One minute to prepare, then speak for up to two minutes on the cue card.",
     question: cueText(TECHNOLOGY_CARD),
     cue: TECHNOLOGY_CARD,
@@ -40,7 +40,7 @@ export const SPEAKING_PARTS: SpeakingPart[] = [
   },
   {
     part: 3,
-    heading: "Part 3, the discussion.",
+    heading: "The discussion",
     lead: "Bigger questions on the Part 2 topic. Give reasons and examples; up to a minute.",
     question:
       "In your opinion, how has modern technology changed the way families spend time together compared to the past? Do you believe these changes are positive or negative?",

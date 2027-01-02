@@ -1,131 +1,591 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 
+/*
+ * Ink on white, and four coloured papers. As in an exam hall, each paper comes on its own stock, and its
+ * colour means that paper wherever it appears. `data-paper` on an element sets it for everything inside.
+ * Red belongs to none of them: it is what stands between the learner and their target. That is the target
+ * itself, a wrong answer, a correction, something that failed.
+ */
+/* A phone with little height to spare, where the question needs all of it. */
+@custom-variant short (@media (max-width: 1279px) and (max-height: 720px));
+
 @theme {
-  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 
-  /* A cool light ground, white sheets, black ink and one electric blue for the action. */
-  --color-chrome: #f3f3f5;
-  --color-sheet: #ffffff;
-  --color-panel: #f6f6f8;
-  --color-panel-strong: #eeeef2;
-  --color-panel-hover: #e6e6ec;
-  --color-border: #e7e7ec;
-  --color-input: #dcdce3;
-  --color-line-strong: #c9c9d3;
-  --color-ink: #0c0c12;
-  --color-ink-hover: #2a2a33;
-  --color-soft: #62626d;
-  --color-brand: #3452ff;
-  --color-brand-hover: #2440e6;
-  --color-brand-tint: #ebeeff;
-  --color-good: #0f7a47;
-  --color-bad: #c42f35;
-  --color-bad-tint: #fdecec;
+  --color-page: #ffffff;
+  --color-wash: #f6f6f6;
+  --color-wash-strong: #ededed;
+  --color-line: #e6e6e6;
+  --color-tick: #c4c4c4;
+  --color-control: #8a8a8a;
 
-  /* One hue per module, used only to mark that module's data. */
-  --color-listening: #e2601f;
-  --color-reading: #6a47d1;
-  --color-writing: #138a63;
-  --color-speaking: #cc3a6a;
+  --color-ink: #141414;
+  --color-ink-hover: #333333;
+  --color-soft: #636363;
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  --color-accent: #d4261c;
+  --color-accent-tint: #fdf1f0;
 
-  --shadow-tile: 0 0 0 1px rgb(12 12 18 / 0.08);
+  --radius-cell: 10px;
 
-  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --default-transition-timing-function: var(--ease-out);
 
-  /* New content settles in from just below; work in progress breathes. */
-  --animate-settle: settle 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-pending: pending 1.6s ease-in-out infinite;
+  --animate-settle: settle 260ms var(--ease-out) both;
+  --animate-blink: blink 1.4s ease-in-out infinite;
 
   @keyframes settle {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(6px);
     }
   }
-  @keyframes pending {
+  @keyframes blink {
     50% {
-      opacity: 0.55;
+      opacity: 0.45;
     }
   }
+}
+
+/* Ink where there is no paper. `tone` is for text, controls and marks, `stock` for whole surfaces, `mid` between the two. */
+@theme inline {
+  --color-tone: var(--tone);
+  --color-stock: var(--stock);
+  --color-mid: var(--mid);
 }
 
 @layer base {
+  :root {
+    --tone: var(--color-ink);
+    --stock: var(--color-wash);
+    --mid: var(--color-tick);
+  }
+  [data-paper="Listening"] {
+    --tone: #1d4f9c;
+    --stock: #cfe0fb;
+    --mid: #8fb5f2;
+  }
+  [data-paper="Reading"] {
+    --tone: #17603f;
+    --stock: #c9ead2;
+    --mid: #7fcb9b;
+  }
+  [data-paper="Writing"] {
+    --tone: #7a4b00;
+    --stock: #ffe08f;
+    --mid: #f7c033;
+  }
+  [data-paper="Speaking"] {
+    --tone: #75306f;
+    --stock: #f0d3ec;
+    --mid: #dc9dd3;
+  }
+  /* A surface of a paper's own colour: what lies on it is drawn in that colour too. */
+  .on-stock {
+    --color-page: var(--stock);
+    --color-soft: color-mix(in srgb, var(--tone) 62%, var(--color-ink));
+    --color-line: color-mix(in srgb, var(--tone) 24%, transparent);
+    --color-tick: color-mix(in srgb, var(--tone) 38%, transparent);
+    --color-control: color-mix(in srgb, var(--tone) 70%, transparent);
+    --color-wash: color-mix(in srgb, var(--tone) 10%, transparent);
+    --color-wash-strong: color-mix(in srgb, var(--tone) 18%, transparent);
+    background: var(--stock);
+  }
+  /* White paper lying on a coloured surface. */
+  .sheet {
+    --color-page: #ffffff;
+    --color-soft: #636363;
+    --color-line: #e6e6e6;
+    --color-tick: #c4c4c4;
+    --color-control: #8a8a8a;
+    --color-wash: #f6f6f6;
+    --color-wash-strong: #ededed;
+    background: #ffffff;
+    border-radius: 4px;
+  }
   * {
-    border-color: var(--color-border);
+    border-color: var(--color-line);
   }
   html {
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
-    scrollbar-color: var(--color-line-strong) transparent;
-    caret-color: var(--color-brand);
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-tick) transparent;
+    caret-color: var(--color-ink);
+    text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
-    background: var(--color-sheet);
+    background: var(--color-page);
     color: var(--color-ink);
-    letter-spacing: -0.005em;
   }
   button,
   select,
-  summary {
+  summary,
+  label:has(input[type="radio"], input[type="checkbox"]) {
     cursor: pointer;
+    touch-action: manipulation;
   }
   ::selection {
-    background: var(--color-brand);
+    background: var(--color-ink);
     color: white;
   }
+  ::placeholder {
+    color: var(--color-soft);
+    opacity: 1;
+  }
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      animation: none !important;
-      transition: none !important;
+}
+
+@utility title {
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+/* A page's one big word. Large type carries less weight and sits tighter. */
+@utility display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+@utility label {
+  color: var(--color-soft);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+/* Exam matter: passages, questions, cue cards and essays, set for long reading. */
+@utility paper-text {
+  font-size: 18px;
+  line-height: 1.62;
+}
+@utility link {
+  position: relative;
+  text-decoration: underline 1px;
+  text-decoration-color: var(--color-tick);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 120ms;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+  /* A fingertip's worth of room around the words, without moving the line. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -11px -6px;
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------- Radio buttons and tick boxes */
+
+  .dot {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--color-control);
+    border-radius: 999px;
+    background: var(--color-page);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      color 140ms,
+      border-color 140ms,
+      background-color 140ms,
+      box-shadow 180ms var(--ease-out),
+      scale 140ms var(--ease-out);
+    /* A radio's white centre closes in from the edge as it is chosen. */
+    box-shadow: inset 0 0 0 0 var(--color-ink);
+    &[data-letter] {
+      width: 28px;
+      height: 28px;
+    }
+    &[data-check] {
+      border-radius: 6px;
+    }
+    & > svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: white;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 180ms var(--ease-out);
     }
   }
-}
-
-@utility font-display {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-@utility link {
-  color: var(--color-ink);
-  text-decoration: underline 1px;
-  text-underline-offset: 4px;
-  &:hover {
-    text-decoration-thickness: 2px;
+  .dot[data-filled],
+  :checked + .dot {
+    border-color: var(--tone);
+    color: white;
+    box-shadow: inset 0 0 0 5px var(--tone);
+    &:is([data-letter], [data-check]) {
+      background: var(--tone);
+    }
+    & > svg {
+      stroke-dashoffset: 0;
+    }
   }
-}
+  @media (hover: hover) and (pointer: fine) {
+    label:hover .dot {
+      border-color: var(--color-ink);
+    }
+  }
+  label:active .dot {
+    scale: 0.9;
+  }
+  /* The input lies over its whole label; the dot shows its state and its focus. */
+  .dot-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    border-radius: inherit;
+  }
+  .dot-input:focus-visible + .dot {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 
-@utility skeleton {
-  background: var(--color-panel-strong);
-  border-radius: var(--radius-sm);
-  animation: var(--animate-pending);
-}
+  /* ----------------------------------------------------------- The band scale */
 
-/* The mentor's markdown replies. */
-@layer components {
+  .ruler {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: 100%;
+    height: 28px;
+    /* Whole-pixel ticks, cut to height and never scaled: a browser lines an unscaled box up with the screen's
+       pixels, so every tick comes out the same weight. Crowded scales get finer ones. */
+    & > span {
+      flex: none;
+      width: clamp(1px, round(down, 100% / var(--ticks) / 3, 1px), 2px);
+      height: 100%;
+      background: var(--color-tick);
+      print-color-adjust: exact;
+      clip-path: inset(calc((1 - var(--h)) * 100%) -1px 0);
+      transition:
+        clip-path 260ms var(--ease-out),
+        background-color 160ms;
+      animation: grow 420ms var(--ease-out) calc(var(--i) * 7ms) backwards;
+    }
+    & > [data-on] {
+      background: var(--tone);
+    }
+    & > [data-target] {
+      background: var(--color-accent);
+      width: 2px;
+    }
+  }
+  /* A result's page starts as the bare scale. The ink then runs over the same ticks, so nothing is drawn twice. */
+  .ruler.blank > span {
+    animation: none;
+  }
+  .ruler.inked > span {
+    animation-name: ink;
+  }
+  @keyframes ink {
+    from {
+      clip-path: inset(calc((1 - var(--base)) * 100%) -1px 0);
+      background: var(--color-tick);
+    }
+  }
+  .voice > span {
+    transition-duration: 90ms;
+  }
+  .voice[data-speaker="you"] > [data-on] {
+    background: var(--color-ink);
+  }
+  @keyframes grow {
+    from {
+      clip-path: inset(100% -1px 0);
+    }
+  }
+  /* The same ticks, rising and falling in turn while something is worked out. */
+  .loader > span {
+    width: 2px;
+    height: 100%;
+    background: var(--tone);
+    animation: wave 1.1s ease-in-out calc(var(--i) * 70ms) infinite;
+  }
+  @keyframes wave {
+    0%,
+    60%,
+    100% {
+      transform: scaleY(0.25);
+      opacity: 0.35;
+    }
+    30% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  /* A band arriving, a figure at a time. */
+  .figure > span {
+    display: inline-block;
+    animation: rise 480ms var(--ease-out) var(--d, 0ms) backwards;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(0.22em);
+    }
+  }
+  .mark path {
+    stroke-dasharray: 1;
+    animation: draw 200ms var(--ease-out) var(--d, 0ms) backwards;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+  }
+
+  /* A correction set into the learner's own text. */
+  .fix {
+    cursor: pointer;
+    border-radius: 2px;
+    padding-block: 2px;
+    transition: background-color 120ms;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    &:hover {
+      background: var(--color-accent-tint);
+    }
+    &[aria-current] {
+      background: var(--color-accent-tint);
+      box-shadow: 0 0 0 3px var(--color-accent-tint);
+    }
+    & del {
+      /* Or the strike runs on over the space where a line breaks. */
+      white-space: normal;
+      text-decoration: none;
+      background: linear-gradient(var(--color-accent), var(--color-accent)) 0 56% / 100% 1.25px no-repeat;
+      color: var(--color-soft);
+      animation: strike 260ms cubic-bezier(0.45, 0.05, 0.35, 1) var(--d, 0ms) backwards;
+    }
+    & ins {
+      text-decoration: none;
+      color: var(--color-accent);
+      font-weight: 600;
+      animation: appear 200ms calc(var(--d, 0ms) + 180ms) backwards;
+    }
+    & sup {
+      color: var(--color-accent);
+      font: 600 11px/1 var(--font-sans);
+      margin-left: 2px;
+      vertical-align: 0.5em;
+    }
+  }
+  .not-yet :is(.fix del, .fix ins) {
+    animation-play-state: paused;
+  }
+  .written :is(.fix del, .fix ins) {
+    animation: none;
+  }
+  @keyframes strike {
+    from {
+      background-size: 0 1.25px;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The cue card, passed across the table. */
+  .handed {
+    transform-origin: 0 0;
+    animation: hand-over 420ms var(--ease-out) backwards;
+  }
+  @keyframes hand-over {
+    from {
+      opacity: 0;
+      transform: translateY(36px) rotate(2deg);
+    }
+  }
+
+  /* The cover sliding off the paper beneath it. */
+  .lift {
+    animation: lift 460ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  }
+  /* The leaving cover is a copy, already drawn. */
+  .lift :is(.ruler, .figure) > span {
+    animation: none;
+  }
+  @keyframes lift {
+    to {
+      transform: translateY(-100%);
+    }
+  }
+
+  /* The four booklets, one on another, each leaving the name of the one below in sight. */
+  .pile {
+    --w: min(42vw, 220px);
+    @media (min-width: 768px) {
+      --w: clamp(150px, 20vw, 256px);
+    }
+    --dx: calc(var(--w) * 0.36);
+    --dy: calc(var(--w) * 0.235);
+    position: relative;
+    height: calc(var(--w) * 1.38 + var(--dy) * 3);
+    width: calc(var(--w) + var(--dx) * 3);
+    & > li {
+      position: absolute;
+      left: calc(var(--dx) * var(--i));
+      top: calc(var(--dy) * var(--i));
+      rotate: var(--r);
+      animation: deal 560ms var(--ease-out) calc(var(--i) * 70ms + 80ms) backwards;
+    }
+    & a {
+      display: flex;
+      flex-direction: column;
+      width: var(--w);
+      height: calc(var(--w) * 1.38);
+      padding: calc(var(--w) * 0.075);
+      border-radius: 4px;
+      background: var(--mid);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 10px 28px -10px rgb(0 0 0 / 0.25);
+      transition: translate 300ms var(--ease-spring);
+    }
+    & a:active {
+      translate: 0 -4px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pile a:hover {
+      translate: 0 -14px;
+    }
+  }
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translateY(56px) rotate(3deg);
+    }
+  }
+
+  /* ---------------------------------------------------------------- Overlays */
+
+  .popup {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity 140ms,
+      scale 180ms var(--ease-out);
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  .dialog {
+    transition:
+      opacity 160ms,
+      translate 260ms var(--ease-out);
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  .backdrop {
+    background: rgb(0 0 0 / 0.28);
+    transition: opacity 180ms;
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------- Toasts */
+
+  [data-slot="toast-region"] {
+    width: min(360px, 100vw - 32px);
+    height: var(--toast-front-height);
+    margin: 16px;
+  }
+  @media (max-width: 1023px) {
+    [data-slot="toast-region"] {
+      margin-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    /* A sheet or dialog comes up from below, so the message moves out of its way. */
+    :root:has([role="dialog"]) [data-slot="toast-region"] {
+      inset-block: 0 auto !important;
+      margin-top: calc(64px + env(safe-area-inset-top));
+    }
+  }
+  [data-slot="toast"] {
+    --y: calc(var(--toast-index) * -10px);
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: calc(100 - var(--toast-index));
+    height: var(--toast-height);
+    overflow: hidden;
+    translate: var(--toast-swipe-x, 0px) calc(var(--y) + var(--toast-swipe-y, 0px));
+    scale: calc(1 - var(--toast-index) * 0.05);
+    transition: translate 320ms var(--ease-out), scale 320ms var(--ease-out), opacity 160ms, height 320ms var(--ease-out);
+    user-select: none;
+    &:not([data-front], [data-expanded]) {
+      height: var(--toast-front-height);
+    }
+    &[data-expanded] {
+      --y: calc(-1 * (var(--toast-offset) + var(--toast-index) * 10px));
+      scale: 1;
+    }
+    &[data-starting-style] {
+      transition: none;
+      opacity: 0;
+      &[data-front] {
+        --y: 60%;
+      }
+    }
+    &[data-ending-style] {
+      opacity: 0;
+    }
+    &[data-swiping] {
+      transition: none;
+    }
+  }
+
+  /* --------------------------------------------------- The mentor's markdown */
+
   .markdown {
-    line-height: 1.7;
-
+    line-height: 1.62;
+    overflow-wrap: anywhere;
     > * + * {
-      margin-top: 1rem;
+      margin-top: 0.9rem;
     }
     :is(h1, h2, h3, h4) {
       font-size: 17px;
-      font-weight: 600;
-      margin-top: 1.5rem;
+      font-weight: 700;
+      margin-top: 1.6rem;
     }
     :is(ul, ol) {
-      padding-left: 1.5rem;
+      padding-left: 1.4rem;
     }
     ul {
       list-style: disc;
@@ -133,40 +593,117 @@
     ol {
       list-style: decimal;
     }
+    li::marker {
+      color: var(--color-soft);
+    }
     li + li {
-      margin-top: 0.375rem;
+      margin-top: 0.3rem;
     }
     a {
       text-decoration: underline;
       text-underline-offset: 4px;
     }
     :is(code, pre) {
-      background: var(--color-panel-strong);
-      border-radius: 5px;
-      padding: 0.125rem 0.375rem;
+      background: var(--color-wash);
+      border-radius: 3px;
+      padding: 0.1rem 0.35rem;
       white-space: pre-wrap;
+      font-size: 0.94em;
     }
     pre {
-      padding: 1rem;
+      padding: 0.9rem 1rem;
       code {
         padding: 0;
       }
     }
     blockquote {
-      border-left: 2px solid var(--color-line-strong);
-      color: var(--color-soft);
+      border-left: 3px solid var(--color-line);
       padding-left: 1rem;
+    }
+    hr {
+      border-top: 1px solid var(--color-line);
     }
     table {
       display: block;
       overflow-x: auto;
       font-size: 15px;
+      overflow-wrap: normal;
     }
     :is(th, td) {
-      border-bottom: 1px solid var(--color-border);
-      padding: 0.5rem 1rem 0.5rem 0;
+      border: 1px solid var(--color-line);
+      padding: 0.45rem 0.7rem;
       text-align: left;
       vertical-align: top;
+      min-width: 110px;
     }
+    th {
+      background: var(--color-wash);
+      font-weight: 600;
+    }
+  }
+}
+
+/* Reduced motion keeps the fades that explain a change and drops everything that travels. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition-property: opacity, color, background-color, border-color !important;
+  }
+  .animate-settle,
+  .handed,
+  .ruler:not(.blank, .inked) > span,
+  .figure > span,
+  .mark path,
+  .pile > li,
+  :not(.written) > p > .fix :is(del, ins) {
+    animation: appear 200ms backwards;
+  }
+  .ruler.inked > span {
+    animation: none;
+  }
+  .loader > span {
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  .lift {
+    animation: leave 180ms forwards;
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+@media print {
+  /* Browsers leave backgrounds off the printed page, and the strike is one. */
+  .fix[aria-current],
+  li > [aria-current] {
+    background: none;
+    box-shadow: none;
+  }
+  .fix del {
+    background: none;
+    text-decoration: line-through;
+  }
+  /* A heading, and the line that introduces what follows, never end a page. */
+  h1,
+  h2,
+  h3,
+  h2 + p:not(.paper-text) {
+    break-after: avoid;
+  }
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+  /* Paper shows the end of every motion, even one still waiting to be scrolled to. */
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

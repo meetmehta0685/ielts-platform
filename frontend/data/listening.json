@@ -5,6 +5,7 @@
     "minutes": 30,
     "instructions": "Listen to the library orientation audio and answer questions 1 to 5.",
     "audioUrl": "/audio/listening-test-1.mp3",
+    "peaks": [0.61, 0.61, 0.71, 0.62, 0.62, 0.26, 0.6, 0.7, 0.43, 0.91, 0.66, 0.4, 0.7, 0.58, 0.35, 0.61, 0.54, 0.65, 0.67, 0.55, 0.44, 0.06, 0.58, 1.0, 0.45, 0.06, 0.51, 0.81, 0.64, 0.51, 0.44, 0.42, 0.37, 0.64, 0.44, 0.06, 0.51, 0.63, 0.54, 0.55, 0.92, 0.59, 0.59, 0.75, 0.83, 0.55, 0.28, 0.06, 0.1, 0.88, 0.53, 0.18, 0.59, 0.65, 0.83, 0.76, 0.11, 0.06, 0.38, 0.71, 0.81, 0.83, 0.43, 0.12, 0.54, 0.57, 0.45, 0.57, 0.51, 0.43, 0.06, 0.06, 0.55, 0.66, 0.33, 0.57, 0.8, 0.54, 0.53, 0.68, 0.57, 0.15, 0.06, 0.06, 0.82, 0.66, 0.49, 0.9, 0.71, 0.28, 0.72, 0.92, 0.3, 0.53, 0.42, 0.06, 0.06, 0.51, 0.66, 0.54, 0.12, 0.06, 0.58, 0.89, 0.45, 0.54, 0.24, 0.45, 0.63, 0.63, 0.42, 0.57, 0.56, 0.28, 0.06, 0.06, 0.85, 0.69, 0.53, 0.52],
     "transcript": "Hello everyone, and welcome! I'm Sarah, and I'm thrilled to be your guide for today's library orientation. Our library has a rich history, you know. It started with just one room back in 1923. Now look at us. We've grown so much. For all you humanities buffs, the archives are in the East Wing. Science folks, your journals are on the second floor. Remember, you can borrow up to 15 books for two weeks. Need a laptop? Grab one at the front desk, just bring it back before we close. Enjoy your time here!",
     "questions": [
       {

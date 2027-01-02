@@ -1,74 +1,96 @@
+"use client";
+
 import Link from "next/link";
+import { Band } from "@/components/band";
 import { Page } from "@/components/page";
+import { BandBanner } from "@/components/results/band-report";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { formatBand, MODULES, overallBand } from "@/lib/bands";
+import { MODULES, overallBand } from "@/lib/bands";
+import { BRAND } from "@/lib/brand";
 import type { Marked } from "@/lib/client";
 import { formatDate } from "@/lib/utils";
 
-/** The mock's result, laid out to print on one page. */
-export function MockReport({ name, results }: { name: string; results: (Marked | null)[] }) {
+export type ReportedPaper = Marked & { created_at: string };
+
+/** The mock's result, laid out to print on one page. Each band is on its own paper's colour. */
+export function MockReport({
+  name,
+  target,
+  results,
+  sat = new Date().toISOString(),
+}: {
+  name: string;
+  target: number | null;
+  results: (Marked | null)[];
+  /** When the last paper was marked. */
+  sat?: string;
+}) {
   const bands = results.flatMap((result) => result?.band_score ?? []);
   const overall = bands.length === MODULES.length ? overallBand(bands) : null;
-  const weakest = MODULES[results.findIndex((result) => result?.band_score === Math.min(...bands))];
+  const lowest = Math.min(...bands);
+  const raised = overallBand(bands.map((band) => (band === lowest ? band + 0.5 : band)));
+  const weakest = MODULES.filter((_, i) => results[i]?.band_score === lowest);
 
   return (
     <Page
-      title="Your mock test report."
+      title="Your mock report"
       lead={
         overall === null
-          ? "An overall band needs all four papers, and not every paper was marked in this sitting."
-          : `Your lowest band was in ${weakest}. Start your next week of practice there.`
+          ? `An overall band needs all four papers, and ${bands.length ? "not every paper" : "none"} was marked this time.`
+          : weakest.length === MODULES.length
+            ? "Dead level across all four papers."
+            : `${new Intl.ListFormat("en-GB").format(weakest)} came out lowest. ${raised > overall ? "Half a band there would lift your overall." : "That is where there is most to gain."}`
       }
       actions={
         <>
-          <ButtonLink href="/dashboard" variant="secondary">
-            Back to home
-          </ButtonLink>
-          <Button variant="accent" onClick={() => window.print()}>
-            Print or save as PDF
+          <Button variant="secondary" onClick={() => window.print()}>
+            Print or save
           </Button>
+          <ButtonLink href="/dashboard">Done</ButtonLink>
         </>
       }
     >
-      <section className="rounded-2xl p-5 shadow-tile sm:p-6">
-        <p className="mb-5 flex justify-between gap-4 text-[15px]">
-          <span className="font-medium">{name}</span>
-          {formatDate(new Date().toISOString(), { day: "numeric", month: "long", year: "numeric" })}
-        </p>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border ring-1 ring-border md:grid-cols-[repeat(4,1fr)_1.5fr]">
+      <article>
+        {overall !== null && (
+          <div className="mb-12">
+            <BandBanner band={overall} target={target} />
+          </div>
+        )}
+        <dl className="grid grid-cols-2 overflow-hidden rounded-[4px] sm:grid-cols-4 print:grid-cols-4">
           {MODULES.map((module, i) => {
             const result = results[i];
             return (
-              <div key={module} className="bg-sheet p-4">
-                <dt className="text-[13px] text-soft">{module}</dt>
-                <dd className="mt-2">
+              <div
+                key={module}
+                data-paper={module}
+                className="on-stock flex flex-col p-5 [print-color-adjust:exact] sm:min-h-[220px] sm:p-6"
+              >
+                <dt className="text-[19px] font-medium tracking-[-0.02em]">{module}</dt>
+                <dd className="mt-auto pt-8">
                   {result ? (
                     <>
-                      <span className="font-display text-[40px] tabular-nums">{formatBand(result.band_score)}</span>
-                      <Link href={`/${module.toLowerCase()}/${result.id}`} className="link mt-2 block text-sm print:hidden">
+                      <Band band={result.band_score} delay={260 + i * 110} className="display text-[64px] sm:text-[80px]" />
+                      <Link
+                        href={`/${module.toLowerCase()}/${result.id}`}
+                        aria-label={`See the ${module} marking`}
+                        className="link mt-4 block w-fit text-[15px] print:hidden"
+                      >
                         See the marking
                       </Link>
                     </>
                   ) : (
-                    <span className="text-[15px] text-soft">Not marked</span>
+                    <span className="text-[16px]">Not marked</span>
                   )}
                 </dd>
               </div>
             );
           })}
-          <div className="col-span-2 bg-panel p-4 md:col-span-1">
-            <dt className="text-[13px] text-soft">Overall band</dt>
-            <dd className="mt-2">
-              {overall === null ? (
-                <span className="text-[15px] text-soft">Needs all four papers</span>
-              ) : (
-                <span className="font-display text-[88px] tabular-nums">{formatBand(overall)}</span>
-              )}
-            </dd>
-          </div>
         </dl>
-        <p className="mt-5 text-sm text-soft">A practice estimate, not an official IELTS result.</p>
-      </section>
+        <p className="mt-10 text-[15px] leading-relaxed text-soft">
+          Sat by {name} on {formatDate(sat, { day: "numeric", month: "long", year: "numeric" })}. A practice estimate from {BRAND}, not an
+          official IELTS result.
+        </p>
+      </article>
     </Page>
   );
 }

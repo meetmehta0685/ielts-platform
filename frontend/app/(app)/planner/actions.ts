@@ -18,3 +18,9 @@ export async function setTaskDone(key: string, done: boolean) {
   // Without this, the Back button would bring back the old ticks.
   refresh();
 }
+
+/** Drops the pages the browser kept from before a plan was written. */
+export async function forgetOldPlan() {
+  await requireUser();
+  refresh();
+}

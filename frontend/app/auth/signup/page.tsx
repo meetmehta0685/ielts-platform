@@ -2,21 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthPage } from "@/components/auth/auth-page";
+import { safePath } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Create your account" };
+export const metadata: Metadata = { title: "Create an account" };
 
-export default function SignupPage() {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ redirect?: string | string[] }> }) {
+  const next = safePath([(await searchParams).redirect].flat()[0]);
+  const other = `/auth/login?redirect=${encodeURIComponent(next)}`;
   return (
     <AuthPage
-      title="Create your practice account"
-      lead="Set a target band and an exam date next, and we'll plan your weeks around them."
+      title="Start practising"
+      lead="Free, with every paper open. Next we’ll ask for your target band and exam date."
       footer={
         <>
-          Already practising here?{" "}
-          <Link href="/auth/login" className="link font-medium">
+          Have an account?{" "}
+          <Link href={other} className="link font-medium">
             Sign in
           </Link>
-          <p className="mt-3 text-[13px]">
+          <p className="mt-3 text-[14px]">
             By creating an account you agree to our{" "}
             <Link href="/privacy" className="link">
               privacy policy
@@ -26,8 +29,8 @@ export default function SignupPage() {
         </>
       }
     >
-      {/* The dashboard sends new learners on to set up their profile. */}
-      <AuthForm signUp next="/dashboard" />
+      {/* A new learner sets up their profile first, then gets where they were going. */}
+      <AuthForm signUp next={`/complete-profile?next=${encodeURIComponent(next)}`} other={other} />
     </AuthPage>
   );
 }

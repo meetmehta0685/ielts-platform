@@ -1,120 +1,113 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
-import { Page, Panel, ProgressBar } from "@/components/page";
+import Link from "next/link";
+import { Mark } from "@/components/mark";
+import { ErrorNote, Page, Section } from "@/components/page";
 import { ButtonLink } from "@/components/ui/button";
-import { planProgress, type StudyPlan } from "@/lib/plan";
-import { cn } from "@/lib/utils";
-import { setTaskDone } from "./actions";
-import { BuildPlanButton } from "./build-plan-button";
+import { scheduledPage, scheduledWeek, type StudyPlan } from "@/lib/plan";
+import { question } from "@/lib/question";
+import { sentence } from "@/lib/utils";
+import { BuildPlan } from "./build-plan";
+import { TaskList } from "./task-list";
+import { useTicks } from "./use-ticks";
 
-export function PlanView({ plan }: { plan: StudyPlan }) {
-  const [doneKeys, setDoneKeys] = useState(plan.completed_tasks);
-  const { weeks, current, total, completed } = planProgress({ ...plan, completed_tasks: doneKeys });
+export function PlanView({ plan, onBuilt }: { plan: StudyPlan; onBuilt: (plan: StudyPlan) => void }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const { weeks, current, total, completed, toggle } = useTicks(plan);
+  const unit = plan.unit === "day" ? "Day" : "Week";
   const allDone = completed === total;
-
-  const toggle = async (key: string) => {
-    const flip = (keys: string[]) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]);
-    setDoneKeys(flip);
-    try {
-      await setTaskDone(key, !doneKeys.includes(key));
-    } catch {
-      setDoneKeys(flip);
-      toast.error("That tick didn't save. Try again.");
-    }
-  };
+  const mocksIn = (week: number) => plan.mock_schedule.filter((mock) => scheduledWeek(mock, weeks.length) === week);
 
   return (
     <Page
-      title={`${completed} of ${total} tasks done.`}
-      lead={
-        allDone
-          ? "Every week is ticked off. Rebuild the plan to get the next set."
-          : `Week ${current.number} of ${weeks.length}: ${current.focus}`
+      title={
+        allDone ? `Every ${unit.toLowerCase()} done.` : weeks.length === 1 ? current.focus : `${unit} ${current.number} of ${weeks.length}`
       }
+      lead={allDone ? "Make a new plan to get the next set, built on your latest bands." : weeks.length > 1 && current.focus}
       actions={
-        <BuildPlanButton
-          variant="secondary"
-          confirm={completed ? "Rebuilding replaces this plan and clears your ticks. Rebuild it?" : undefined}
-        >
-          Rebuild plan
-        </BuildPlanButton>
+        <BuildPlan variant={allDone ? "primary" : "secondary"} ticked={completed} onBuilt={onBuilt} onFailed={setFailed}>
+          {allDone ? "Make a new plan" : "Start again"}
+        </BuildPlan>
       }
     >
-      <div className="grid gap-x-4 gap-y-8 lg:grid-cols-12">
-        <ol aria-label="Weekly plan" className="lg:col-span-8">
+      {failed && (
+        <div className="mb-8">
+          <ErrorNote title="The new plan wasn’t made.">{failed} Your current plan hasn’t changed.</ErrorNote>
+        </div>
+      )}
+      <div className="mb-12">
+        {/* One segment a week, filling as its tasks are ticked. */}
+        <div aria-hidden className="flex gap-1">
+          {weeks.map((week) => (
+            <span key={week.number} className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-wash-strong">
+              <span
+                className="block h-full origin-left rounded-full bg-ink transition-transform duration-300"
+                style={{ transform: `scaleX(${week.tasks.length ? week.done / week.tasks.length : 0})` }}
+              />
+            </span>
+          ))}
+        </div>
+        <p className="mt-3 text-[15px] text-soft tabular-nums">
+          {completed} of {total} tasks done
+        </p>
+      </div>
+
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+        <ol aria-label={`${unit}s`}>
           {weeks.map((week) => {
             const complete = week.done === week.tasks.length;
             const isCurrent = week === current && !complete;
             return (
               <li
                 key={week.number}
-                className={cn(
-                  "grid gap-x-6 gap-y-2 p-5 sm:grid-cols-[96px_1fr]",
-                  isCurrent ? "rounded-2xl bg-panel" : "border-b last:border-0"
-                )}
+                aria-current={isCurrent ? "step" : undefined}
+                className="grid gap-x-8 gap-y-2 border-t py-7 first:border-0 first:pt-0 sm:grid-cols-[92px_minmax(0,1fr)]"
               >
-                <div>
-                  <p className="text-[15px] font-medium">Week {week.number}</p>
-                  <p className={cn("text-sm", complete ? "text-good" : "text-soft")}>
-                    {complete ? "Done" : isCurrent ? "This week" : `${week.done} of ${week.tasks.length}`}
+                <div className="flex items-baseline gap-2 sm:flex-col sm:gap-0.5">
+                  <p className="text-[16px] leading-7 font-medium">
+                    {unit} {week.number}
                   </p>
+                  {complete ? (
+                    <>
+                      <Mark correct className="self-center sm:self-start" />
+                      <span className="sr-only">Done</span>
+                    </>
+                  ) : (
+                    <p className="text-[15px] text-soft">{isCurrent ? "Now" : `${week.done} of ${week.tasks.length}`}</p>
+                  )}
                 </div>
-                <div>
-                  <h2 className="text-[17px] font-medium">{week.focus}</h2>
-                  <ul className="mt-2">
-                    {week.tasks.map((task) => (
-                      <li key={task.key}>
-                        <label className="-mx-2 flex cursor-pointer gap-3 rounded-md px-2 py-2.5 text-[15px] transition-colors hover:bg-panel-strong has-checked:text-soft">
-                          <input
-                            type="checkbox"
-                            checked={task.done}
-                            onChange={() => toggle(task.key)}
-                            className="mt-0.5 size-4.5 shrink-0 accent-brand"
-                          />
-                          {task.label}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="min-w-0">
+                  {weeks.length > 1 && (
+                    <h2 className="mb-1 text-[18px] leading-7 font-semibold tracking-[-0.01em] text-pretty wrap-anywhere">{week.focus}</h2>
+                  )}
+                  <TaskList tasks={week.tasks} onToggle={toggle} />
+                  {mocksIn(week.number).map((mock, i) => (
+                    <p key={i} className="mt-3 rounded-cell bg-wash px-4 py-3 text-[15px] leading-relaxed wrap-anywhere text-soft">
+                      <Link href={scheduledPage(mock.test_type)} className="link font-medium text-ink">
+                        {mock.test_type}
+                      </Link>{" "}
+                      this week. {sentence(mock.objective)}
+                    </p>
+                  ))}
                 </div>
               </li>
             );
           })}
         </ol>
 
-        <aside className="flex flex-col gap-4 lg:col-span-4">
-          <Panel title="Progress">
-            <p className="font-display text-[30px] tabular-nums">{Math.round((completed / total) * 100)}%</p>
-            <ProgressBar value={completed / total} className="mt-4" />
-          </Panel>
-
-          <Panel title="Mock tests">
-            <ul className="mb-4 divide-y">
-              {plan.mock_schedule.map((mock, i) => (
-                <li key={i} className="grid grid-cols-[72px_1fr] gap-3 py-3 text-[15px] first:pt-0">
-                  <span className="font-medium">Week {mock.week}</span>
-                  <span>
-                    {mock.test_type}
-                    <span className="block text-sm text-soft">{mock.objective}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <ButtonLink href="/simulator" variant="secondary" size="sm">
-              Open the full mock
-            </ButtonLink>
-          </Panel>
-
-          <Panel title="From your mentor">
-            <p className="text-[15px] leading-relaxed">{plan.mentor_advice}</p>
-            <Link href="/chat" className="link mt-3 inline-block text-sm">
-              Ask a follow-up
-            </Link>
-          </Panel>
-        </aside>
+        <Section title="From your mentor" className="lg:sticky lg:top-10">
+          <p className="text-[16px] leading-relaxed wrap-anywhere text-soft">{plan.mentor_advice}</p>
+          <ButtonLink
+            href="/chat"
+            variant="secondary"
+            size="sm"
+            className="mt-5"
+            onClick={() => (question.draft = `My plan’s advice is: “${plan.mentor_advice.trim()}” Where should I start?`)}
+          >
+            Ask about it
+          </ButtonLink>
+        </Section>
       </div>
     </Page>
   );

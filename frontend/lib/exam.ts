@@ -10,7 +10,12 @@ export type KeyedQuestion = Question & { answer: string };
 
 type Paper = { id: string; title: string; minutes: number; questions: Question[] };
 export type ReadingTest = Paper & { passage: { title: string; text: string } };
-export type ListeningTest = Paper & { audioUrl: string; instructions: string };
+export type ListeningTest = Paper & {
+  audioUrl: string;
+  instructions: string;
+  /** The recording's loudness from start to end, 0 to 1, drawn as its waveform. */
+  peaks: number[];
+};
 
 /** Question id to the learner's answer: a letter, TRUE / FALSE / NOT GIVEN, or typed words. */
 export type Answers = Record<number, string>;

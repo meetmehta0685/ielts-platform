@@ -45,6 +45,8 @@ export default defineAgent({
     await ctx.connect();
     await session.generateReply({
       instructions: "Start the interview now: greet the candidate and ask for their full name.",
+      // A candidate who is already talking would otherwise cancel it, and then both wait for the other.
+      allowInterruptions: false,
     });
   },
 });

@@ -1,27 +1,23 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-input bg-sheet px-3 text-base text-ink transition-[border-color] outline-none placeholder:text-soft hover:border-line-strong focus-visible:border-brand";
+  "w-full min-w-0 rounded-cell border border-control bg-page px-3.5 text-base text-ink transition-colors duration-150 hover:border-ink focus-visible:border-ink focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-ink";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(fieldClass, "h-10", className)} {...props} />;
-}
-
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(fieldClass, "h-10", className)} {...props} />;
+  return <input className={cn(fieldClass, "h-12", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea className={cn(fieldClass, "block min-h-24 py-2.5 leading-relaxed", className)} {...props} />;
+  return <textarea className={cn(fieldClass, "block min-h-24 py-3 leading-relaxed", className)} {...props} />;
 }
 
-export function Field({ label, hint, children }: { label: React.ReactNode; hint?: string; children: React.ReactNode }) {
+export function Field({ label, hint, className, children }: { label: ReactNode; hint?: string; className?: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-2 text-sm font-medium text-ink">
-      {label}
+    <label className={cn("flex flex-col gap-1.5", className)}>
+      <span className="text-[15px] font-medium">{label}</span>
       {children}
-      {hint && <span className="text-[13px] font-normal text-soft">{hint}</span>}
+      {hint && <span className="text-[14px] text-soft">{hint}</span>}
     </label>
   );
 }
