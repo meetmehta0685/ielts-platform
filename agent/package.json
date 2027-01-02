@@ -12,11 +12,14 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@livekit/agents": "^1.6.1",
-    "@livekit/rtc-node": "^0.13.33"
+    "@livekit/agents": "^1.12.1",
+    "@livekit/rtc-node": "^1.2.4"
   },
   "devDependencies": {
     "@types/node": "^24",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@livekit/throws-transformer": "^0.1.9"
   }
 }

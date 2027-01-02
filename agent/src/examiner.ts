@@ -41,7 +41,12 @@ export default defineAgent({
     });
 
     // The web app sends the Part 2 card with the dispatch, so the examiner and the screen always agree.
-    await session.start({ agent: Agent.create({ instructions: instructions(ctx.job.metadata) }), room: ctx.room });
+    await session.start({
+      agent: Agent.create({ instructions: instructions(ctx.job.metadata) }),
+      room: ctx.room,
+      // The privacy page promises interviews aren't recorded, whatever the LiveKit project's own setting says.
+      record: false,
+    });
     await ctx.connect();
     await session.generateReply({
       instructions: "Start the interview now: greet the candidate and ask for their full name.",
